@@ -12,9 +12,9 @@
     "semantic_hash": "33391045bdb4041e9355541b02609442"
   },
   "build.zig": {
-    "mtime": 1795883274.8119586,
-    "seen": 1795883351.6176295,
-    "ast_hash": "d28461cb666de95d39e575caf2d5c742",
+    "mtime": 1796163439.0361652,
+    "seen": 1796163508.8786943,
+    "ast_hash": "4522f625983e971728f7fb30959b357a",
     "semantic_hash": ""
   },
   "desktop/install.sh": {
@@ -48,15 +48,15 @@
     "semantic_hash": "5f0a3f44a33ddd73fa8f19e0a64521f1"
   },
   "src/app.zig": {
-    "mtime": 1795819761.4319203,
-    "seen": 1795819918.5639126,
-    "ast_hash": "c2b07e6d57bc6dc328f58e37e46c3ac0",
+    "mtime": 1796163402.7185352,
+    "seen": 1796163508.8787344,
+    "ast_hash": "6fecd542b734505ce485c8b772100337",
     "semantic_hash": ""
   },
   "src/assets.zig": {
-    "mtime": 1795819914.156529,
-    "seen": 1795819918.5639145,
-    "ast_hash": "4065afe2b1fcfb7f45d3b7c01f1fcfa4",
+    "mtime": 1796162656.8734322,
+    "seen": 1796163363.8784935,
+    "ast_hash": "7eb7c2543b0a9ea8ff014e2b6f1c7bb1",
     "semantic_hash": ""
   },
   "src/audio.zig": {
@@ -198,10 +198,10 @@
     "semantic_hash": "5dd313afffae770c7098a7a8e65adf89"
   },
   "src/sqlite.zig": {
-    "mtime": 1795553356.6475627,
-    "seen": 1795815711.5271769,
-    "ast_hash": "2c4ab21e0f60f01ee90ebf35453bf69a",
-    "semantic_hash": "2c4ab21e0f60f01ee90ebf35453bf69a"
+    "mtime": 1796162567.6103196,
+    "seen": 1796163363.8785374,
+    "ast_hash": "c24db8b7cdfd2d31748e4f1809a7d8bc",
+    "semantic_hash": ""
   },
   "src/system_metrics.zig": {
     "mtime": 1795225821.7309492,
@@ -216,16 +216,16 @@
     "semantic_hash": "53b6e55bb4ebfa94bcd38cdd233cb427"
   },
   "src/templates.zig": {
-    "mtime": 1795883151.396556,
-    "seen": 1795883351.6177583,
-    "ast_hash": "5551f61d43150bd0ee362e390d9568df",
+    "mtime": 1796162781.739783,
+    "seen": 1796163363.8785422,
+    "ast_hash": "28e4d30ad08bac41cb78c182a26c4fcd",
     "semantic_hash": ""
   },
   "src/tests.zig": {
-    "mtime": 1795731850.7714384,
-    "seen": 1795815711.5271804,
-    "ast_hash": "bcac03fa8cb31dfdc6d5ec38ce59f985",
-    "semantic_hash": "bcac03fa8cb31dfdc6d5ec38ce59f985"
+    "mtime": 1796163019.1886904,
+    "seen": 1796163363.8785436,
+    "ast_hash": "4d273b9af13355f888a764f4ccf713e2",
+    "semantic_hash": ""
   },
   "static/app/audio.js": {
     "mtime": 1795726866.6476727,
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795883279.070007,
-    "seen": 1795883351.617793,
-    "ast_hash": "3bb1021c4a1a593849132e95a72a488f",
+    "mtime": 1796163445.1992738,
+    "seen": 1796163508.8788133,
+    "ast_hash": "65a4cfc49d5dfc54d8dbb84acc84aea1",
     "semantic_hash": ""
   },
   "DEPLOY_MANUAL_COMMANDS.txt": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795641294.6745996,
-    "seen": 1795816828.637493,
-    "ast_hash": "9e8c00b0e796dc2e30d2d2c46a63142a",
+    "mtime": 1796163449.2433453,
+    "seen": 1796163508.8788166,
+    "ast_hash": "fd9d9d5e2c5f26a1a989d1a98cd13ecc",
     "semantic_hash": ""
   },
   "STUDY_PLATFORM_HANDOFF.md": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "static/stitch-v2/shell/aside.html": {
-    "mtime": 1795726886.0628126,
-    "seen": 1795816828.6375275,
-    "ast_hash": "186b717d2f74a4ac7cdc8c9e2d811d29",
+    "mtime": 1796162644.8939576,
+    "seen": 1796163363.8786566,
+    "ast_hash": "f73bba6bcf6eb1b28b65b80ff48f7744",
     "semantic_hash": ""
   },
   "static/stitch-v2/shell/head.html": {
@@ -666,15 +666,33 @@
     "semantic_hash": ""
   },
   "tools/gen_nova_groups.py": {
-    "mtime": 1795883156.808617,
-    "seen": 1795883351.617787,
-    "ast_hash": "82778fec8bffa4ba7f3a5ccf80c37b94",
+    "mtime": 1796162801.7994504,
+    "seen": 1796163363.8785667,
+    "ast_hash": "5cf581f19ebcd33c654cb42ee3302d30",
     "semantic_hash": ""
   },
   "tools/subset_icons.py": {
-    "mtime": 1795882601.6393855,
-    "seen": 1795882827.3204467,
-    "ast_hash": "a79c0e6a3ac03e35e6375134d39ec57b",
+    "mtime": 1796163217.4476578,
+    "seen": 1796163363.8785684,
+    "ast_hash": "104e3b80586dac25f219ea1edee0bef5",
+    "semantic_hash": ""
+  },
+  "migrations/20240101000013_reminders.sql": {
+    "mtime": 1796162567.6083198,
+    "seen": 1796163363.8784845,
+    "ast_hash": "5676ff48356ffc77c06daa4ee036534c",
+    "semantic_hash": ""
+  },
+  "src/reminders.zig": {
+    "mtime": 1796163407.5036173,
+    "seen": 1796163508.8787746,
+    "ast_hash": "1d30b03b7b5d9e990f08a5bde81e226b",
+    "semantic_hash": ""
+  },
+  "static/app/reminders.js": {
+    "mtime": 1796162756.793282,
+    "seen": 1796163363.8785534,
+    "ast_hash": "bdaca041f6dc5f3bd7673c41678dc75a",
     "semantic_hash": ""
   }
 }

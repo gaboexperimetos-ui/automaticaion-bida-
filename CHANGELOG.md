@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.2.0] - 2026-12-01 — Recordatorios
+
+### Added
+- Recordatorios locales con fecha y hora: tabla `reminders`
+  (`migrations/20240101000013_reminders.sql`) y módulo `src/reminders.zig`
+  con API JSON `/api/reminders` (crear, listar, marcar hecho, confirmar
+  aviso y borrar) y página `/dashboard/reminders`. La hora se guarda en UTC
+  y se muestra en la hora local del navegador.
+- `static/app/reminders.js`: vigilante presente en todas las páginas que
+  cada 30 s avisa por toast y Web Notification de los recordatorios vencidos
+  y los marca como avisados (no se repiten entre pestañas ni recargas), más
+  el formulario para crear, marcar hecho y borrar.
+- Entrada "Recordatorios" en la navegación lateral.
+
+### Changed
+- Subconjunto de Material Symbols ampliado a 123 ligaduras
+  (`notifications_active`, `radio_button_unchecked`, `delete`): 11,8 KB.
+
 ## [1.1.5] - 2026-11-28 — Una hoja y sólo el JS necesario
 
 ### Changed

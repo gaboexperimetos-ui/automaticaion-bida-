@@ -125,6 +125,7 @@ pub const Db = struct {
             .{ .version = "20240101000010", .sql = @embedFile("../migrations/20240101000010_google_oauth_tokens.sql") },
             .{ .version = "20240101000011", .sql = @embedFile("../migrations/20240101000011_flashcards.sql") },
             .{ .version = "20240101000012", .sql = @embedFile("../migrations/20240101000012_mikareno_cache.sql") },
+            .{ .version = "20240101000013", .sql = @embedFile("../migrations/20240101000013_reminders.sql") },
         };
         for (migrations) |migration| {
             var applied = try self.prepare("SELECT 1 FROM schema_migrations WHERE version=?1");

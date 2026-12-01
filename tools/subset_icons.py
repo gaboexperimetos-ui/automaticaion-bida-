@@ -26,6 +26,9 @@ DYNAMIC = {
     "check_circle",
     "error",
     "info",
+    "notifications_active",
+    "radio_button_unchecked",
+    "delete",
 }
 
 

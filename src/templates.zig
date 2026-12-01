@@ -315,10 +315,11 @@ pub fn renderShell(allocator: std.mem.Allocator, active_route: []const u8, conte
     // solo en el inicio; el resto de paginas no los descarga ni ejecuta.
     const scripts = try std.fmt.allocPrint(
         allocator,
-        "{s}<script src=\"/shell.js\" defer></script>{s}",
+        "{s}<script src=\"/shell.js\" defer></script>{s}{s}",
         .{
             if (std.mem.eql(u8, group, "calendar")) "<script src=\"/calendar-ics.js\" defer></script>" else "",
             if (std.mem.eql(u8, group, "home")) "<script src=\"/charts.js\" defer></script>" else "",
+            "<script src=\"/static/app/reminders.js\" defer></script>",
         },
     );
     return std.fmt.allocPrint(
@@ -385,6 +386,7 @@ fn primaryPath(route: []const u8) []const u8 {
     if (std.mem.startsWith(u8, route, "/dashboard/horario")) return "horarios";
     if (std.mem.startsWith(u8, route, "/dashboard/audio")) return "audio";
     if (std.mem.startsWith(u8, route, "/dashboard/tasks")) return "tareas-y-actividades";
+    if (std.mem.startsWith(u8, route, "/dashboard/reminders")) return "recordatorios";
     if (std.mem.startsWith(u8, route, "/dashboard/ai") or std.mem.eql(u8, route, "/ai")) return "asistente-academico";
     if (std.mem.startsWith(u8, route, "/dashboard/material")) return "generador-de-material";
     if (std.mem.startsWith(u8, route, "/dashboard/notes") or std.mem.startsWith(u8, route, "/app/notes")) return "segundo-cerebro";
@@ -408,6 +410,7 @@ fn routeForPath(data_path: []const u8) []const u8 {
         .{ .key = "audio", .route = "/dashboard/audio" },
         .{ .key = "asignaturas", .route = "/dashboard/subjects" },
         .{ .key = "tareas-y-actividades", .route = "/dashboard/tasks" },
+        .{ .key = "recordatorios", .route = "/dashboard/reminders" },
         .{ .key = "examenes", .route = "/dashboard/examenes" },
         .{ .key = "vida-escolar", .route = "/dashboard/vida-escolar" },
         .{ .key = "google-calendar", .route = "/dashboard/google-calendar" },

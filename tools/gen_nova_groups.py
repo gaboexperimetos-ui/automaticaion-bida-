@@ -32,7 +32,7 @@ GROUPS = {
     "home": ["/dashboard"],
     "notes": ["/dashboard/notes"],
     "calendar": ["/dashboard/calendar"],
-    "tasks": ["/dashboard/tasks"],
+    "tasks": ["/dashboard/tasks", "/dashboard/reminders"],
     "audio": ["/dashboard/audio"],
     "settings": ["/dashboard/settings"],
     "search": ["/dashboard/search"],

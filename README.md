@@ -10,6 +10,7 @@ Plataforma web personal de productividad académica con el frontend server-rende
 - Autenticación con sesiones, Argon2id, registro por invitación opcional, cookies `HttpOnly` y rate limiting.
 - CRUD de notas Markdown, contenido en disco, versiones recientes, restauración, exportación, búsqueda FTS5 con fallback `LIKE`.
 - Anotaciones de calendario locales, CRUD JSON y exportación iCalendar.
+- Recordatorios locales con fecha y hora: aviso in-app (toast + Web Notification) en cualquier página, API JSON y página dedicada.
 - API de chat/generación con modo simulado si no hay clave de OpenRouter, selección persistida de modelo, historial por materia, contador de costes y respuesta SSE compatible.
 - Servidor MCP JSON-RPC con nueve herramientas y autenticación obligatoria por `CUSTOM_MCP_API_KEY`.
 - Backups SQLite manuales, integridad antes de restaurar, descarga, restauración en la conexión activa y retención de cinco copias.

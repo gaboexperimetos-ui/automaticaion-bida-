@@ -18,6 +18,7 @@ pub const files = [_]Asset{
     .{ .path = "/static/app/shell.js", .mime = "application/javascript; charset=utf-8", .bytes = @embedFile("../static/app/shell.js") },
     .{ .path = "/static/app/charts.js", .mime = "application/javascript; charset=utf-8", .bytes = @embedFile("../static/app/charts.js") },
     .{ .path = "/static/app/audio.js", .mime = "application/javascript; charset=utf-8", .bytes = @embedFile("../static/app/audio.js") },
+    .{ .path = "/static/app/reminders.js", .mime = "application/javascript; charset=utf-8", .bytes = @embedFile("../static/app/reminders.js") },
     .{ .path = "/static/stitch-v2/shell/head.html", .mime = "text/html; charset=utf-8", .bytes = head },
     .{ .path = "/static/stitch-v2/shell/aside.html", .mime = "text/html; charset=utf-8", .bytes = aside },
     .{ .path = "/static/stitch-v2/shell/topbar.html", .mime = "text/html; charset=utf-8", .bytes = topbar },
@@ -121,6 +122,7 @@ pub fn novaGroup(path: []const u8) []const u8 {
     if (std.mem.startsWith(u8, path, "/dashboard/notes")) return "notes";
     if (std.mem.startsWith(u8, path, "/dashboard/calendar")) return "calendar";
     if (std.mem.startsWith(u8, path, "/dashboard/tasks")) return "tasks";
+    if (std.mem.startsWith(u8, path, "/dashboard/reminders")) return "tasks";
     if (std.mem.startsWith(u8, path, "/dashboard/audio")) return "audio";
     if (std.mem.startsWith(u8, path, "/dashboard/settings")) return "settings";
     if (std.mem.startsWith(u8, path, "/dashboard/search")) return "search";

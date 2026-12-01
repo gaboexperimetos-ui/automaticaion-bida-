@@ -553,6 +553,12 @@ a { text-decoration: none; }
 .nx-panel-foot .material-symbols-outlined { font-size: 14px; }
 .nx-panel h3.nx-subhead { margin: 18px 0 8px; font-size: 13px; }
 .nx-classroom-upcoming .nx-panel-head { align-items: flex-start; }
+.nx-field { display: grid; gap: 7px; min-width: 0; }
+.nx-field label, .nx-field-label { color: var(--nx-text-2); font-size: 11px; font-weight: 600; }
+.nx-field input, .nx-field select, .nx-field textarea { width: 100%; min-height: 43px; padding: 10px 12px; background: #0d1524; border: 1px solid var(--nx-line); border-radius: 9px; font-size: 12px; }
+.nx-field-full { grid-column: 1/-1; }
+.nx-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.nx-reminder-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .nx-input-with-icon > .material-symbols-outlined { position: absolute; left: 12px; top: 50%; z-index: 1; transform: translateY(-50%); color: var(--nx-muted); font-size: 18px; pointer-events: none; }
 .nx-privacy-note .material-symbols-outlined { flex: none; font-size: 15px; }
 .nx-loading-copy, .nx-chat-history-empty { padding: 24px 10px; color: var(--nx-muted); font-size: 11px; text-align: center; }
@@ -598,6 +604,8 @@ a { text-decoration: none; }
 .nx-graph-controls .material-symbols-outlined { font-size: 14px; }
 .nx-note-export .material-symbols-outlined { font-size: 15px; }
 .nx-service-card > header > .material-symbols-outlined { color: var(--nx-accent); font-size: 22px; }
+.nx-field-label { display: flex; justify-content: space-between; gap: 8px; }
+.nx-field-label > span { color: var(--nx-muted); font-size: 9px; }
 .nx-secret-input > .material-symbols-outlined { position: absolute; left: 12px; color: var(--nx-muted); font-size: 17px; }
 .nx-secret-input button .material-symbols-outlined { font-size: 14px; }
 .nx-router > .nx-button-row { justify-content: flex-end; margin-top: 18px; }
@@ -633,6 +641,7 @@ a { text-decoration: none; }
 .nx-subject-goal .material-symbols-outlined { font-size: 14px; }
 .nx-academic-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; }
 .nx-academic-empty > .material-symbols-outlined { color: var(--nx-muted); font-size: 30px; }
+.nx-academic-muted { margin: 0; color: var(--nx-muted); font-size: 11px; }
 @media (max-width: 900px) {
 .nx-academic-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
@@ -692,6 +701,7 @@ body { font-size: 14px; }
 .nx-panel { padding: 17px; }
 .nx-panel-head { align-items: flex-start; }
 .nx-panel-head h2 { font-size: 17px; }
+.nx-task-form, .nx-form-grid { grid-template-columns: 1fr; }
 .nx-conversation-actions .nx-button span:not(.material-symbols-outlined) { display: none; }
 .nx-conversation-actions .nx-button { width: 36px; padding: 0; }
 .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-settings-card, .nx-collection, .nx-month-panel, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-daily-panel { padding: 17px; }
@@ -1197,6 +1207,7 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
 .nx-cal-add .nx-button { justify-self: start; }
 .nx-flash-review .nx-button { margin: 4px 0 6px; }
 .nx-flash-new .nx-button { justify-self: start; margin-top: 4px; }
+.nx-flash-list > .nx-academic-muted { padding: 14px; }
 .nx-sync-banner .material-symbols-outlined { flex: none; color: var(--nx-orange); font-size: 17px; }
 .nx-sync-banner.is-cached .material-symbols-outlined { color: var(--nx-blue); }
 /* =====================================================================

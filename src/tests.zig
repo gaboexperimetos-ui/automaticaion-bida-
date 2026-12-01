@@ -28,4 +28,5 @@ test {
     _ = @import("tasks.zig");
     _ = @import("audio.zig");
     _ = @import("nativesync.zig");
+    _ = @import("reminders.zig");
 }

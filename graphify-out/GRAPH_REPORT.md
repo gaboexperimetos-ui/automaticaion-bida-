@@ -1,18 +1,18 @@
-# Graph Report - styp  (2026-11-28)
+# Graph Report - styp  (2026-12-01)
 
 ## Corpus Check
-- 65 files · ~208,305 words
+- 68 files · ~210,736 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 33 file(s) not represented in the graph (top: .css 19, .woff2 10, (none) 2)
-- WARNING: 33 of 146 files seen (23%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 33 of 149 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1528 nodes · 3319 edges · 70 communities (61 shown, 9 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 43 edges (avg confidence: 0.85)
+- 1556 nodes · 3377 edges · 74 communities (65 shown, 9 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aa6d2c57`
+- Built from commit: `4959bb8e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -42,11 +42,11 @@
 - zig-validation.yml
 - initCalendar
 - notes
-- jsonutil.zig
+- academico.zig
 - desktop/main.zig
 - libraryRoute
 - shell.js
-- mcp_client.zig
+- audio.zig
 - initNotesEditor
 - sheetRoute
 - calGrid
@@ -64,6 +64,7 @@
 - el
 - tests.zig
 - google_workspace.zig
+- jsonutil.zig
 - std
 - chartEmpty
 - initChatWorkspace
@@ -72,6 +73,7 @@
 - renderMarkup
 - ImportStatus
 - kpi
+- nativesync.zig
 - initModelPicker
 - calendar_annotations
 - audio.js
@@ -83,7 +85,10 @@
 - TaskScope
 - install.sh
 - 20240101000012_mikareno_cache.sql
+- security.zig
 - presentationRoute
+- reminders.js
+- 20240101000013_reminders.sql
 
 ## God Nodes (most connected - your core abstractions)
 1. `App` - 58 edges
@@ -112,7 +117,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (70 total, 9 thin omitted)
+## Communities (74 total, 9 thin omitted)
 
 ### Community 0 - "App"
 Cohesion: 0.06
@@ -151,16 +156,16 @@ Cohesion: 0.08
 Nodes (35): RFC-5545, addDays(), dateString(), identityKeys(), localParts(), pad(), parseDateTime(), parseEvent() (+27 more)
 
 ### Community 9 - "ai.zig"
-Cohesion: 0.12
-Nodes (29): appendFrame(), budgetExhausted(), callProvider(), chat(), ChatMessage, conversationMessages(), conversations(), cost() (+21 more)
+Cohesion: 0.19
+Nodes (26): appendFrame(), budgetExhausted(), callProvider(), chat(), ChatMessage, conversationMessages(), conversations(), cost() (+18 more)
 
 ### Community 10 - "cyberhex.zig"
-Cohesion: 0.07
-Nodes (32): Accion, next, pause, play, previous, seek, toggle, call() (+24 more)
+Cohesion: 0.05
+Nodes (45): Accion, next, pause, play, previous, seek, toggle, call() (+37 more)
 
 ### Community 11 - "http.zig"
-Cohesion: 0.22
-Nodes (12): findHeaderEnd(), Header, maybeGzip(), parseForm(), percentDecode(), queryParam(), readRequest(), reasonPhrase() (+4 more)
+Cohesion: 0.13
+Nodes (24): findHeaderEnd(), Header, maybeGzip(), parseForm(), percentDecode(), queryParam(), readRequest(), reasonPhrase() (+16 more)
 
 ### Community 12 - "app.js"
 Cohesion: 0.13
@@ -191,8 +196,8 @@ Cohesion: 0.07
 Nodes (31): Asset, assetByPath(), compressGzip(), etagForBytes(), etagForPath(), find(), fnv(), groupCss() (+23 more)
 
 ### Community 19 - "classroom.zig"
-Cohesion: 0.10
-Nodes (31): accessTokenFor(), Announcement, Course, CoursesResult, Detail, detailHtml(), dueLabel(), fetchAnnouncements() (+23 more)
+Cohesion: 0.14
+Nodes (22): accessTokenFor(), Announcement, Course, CoursesResult, Detail, detailHtml(), dueLabel(), fetchAnnouncements() (+14 more)
 
 ### Community 20 - "boot"
 Cohesion: 0.13
@@ -214,9 +219,9 @@ Nodes (22): initCalendar(), dayPanel(), deleteEntry(), describeIcsEvent(), editE
 Cohesion: 0.12
 Nodes (16): app_config, notes, sessions, users, idx_note_versions_note_id, note_versions, notes_fts, idx_sessions_expires_at (+8 more)
 
-### Community 25 - "jsonutil.zig"
-Cohesion: 0.07
-Nodes (36): asistenciaHtml(), esc(), examenesHtml(), fecha(), fila(), horarioHtml(), kpi(), mensajeItem() (+28 more)
+### Community 25 - "academico.zig"
+Cohesion: 0.22
+Nodes (17): asistenciaHtml(), esc(), examenesHtml(), fecha(), fila(), horarioHtml(), kpi(), mensajeItem() (+9 more)
 
 ### Community 26 - "desktop/main.zig"
 Cohesion: 0.17
@@ -230,9 +235,9 @@ Nodes (17): appendSlugCodepoint(), documents(), fileExists(), formField(), handl
 Cohesion: 0.16
 Nodes (21): done(), findBell(), findCreate(), findSearch(), initBell(), initCollections(), initCollectionsSafe(), initMusicPlayer() (+13 more)
 
-### Community 29 - "mcp_client.zig"
-Cohesion: 0.22
-Nodes (13): CachedProbe, callTool(), callToolAllowError(), deepestString(), headerValue(), listTools(), parseRpcMessage(), probe() (+5 more)
+### Community 29 - "audio.zig"
+Cohesion: 0.14
+Nodes (13): buildMultipart(), Error, BadResponse, ConvertFailed, EmptyAudio, FfmpegMissing, NoApiKey, ProviderError (+5 more)
 
 ### Community 30 - "initNotesEditor"
 Cohesion: 0.19
@@ -295,16 +300,20 @@ Cohesion: 0.20
 Nodes (17): applyTheme(), currentTheme(), el(), fillMenu(), icon(), initSearch(), move(), paint() (+9 more)
 
 ### Community 45 - "tests.zig"
-Cohesion: 0.43
-Nodes (6): collect(), diskFreeBytes(), meminfoKiB(), Memory, Metrics, readMemory()
+Cohesion: 0.25
+Nodes (8): build(), linkSqlite(), collect(), diskFreeBytes(), meminfoKiB(), Memory, Metrics, readMemory()
 
 ### Community 46 - "google_workspace.zig"
 Cohesion: 0.16
 Nodes (17): accessTokenFor(), Contact, contacts(), ContactsResult, docKindLabel(), docSectionHtml(), DocText, downloadFile() (+9 more)
 
+### Community 47 - "jsonutil.zig"
+Cohesion: 0.17
+Nodes (6): get(), getBool(), getFloat(), getInt(), getString(), Pair
+
 ### Community 48 - "std"
-Cohesion: 0.24
-Nodes (6): build(), linkSqlite(), accessTokenFor(), Evento, fetch(), Resultado
+Cohesion: 0.20
+Nodes (4): accessTokenFor(), Evento, fetch(), Resultado
 
 ### Community 49 - "chartEmpty"
 Cohesion: 0.22
@@ -330,6 +339,10 @@ Nodes (5): ImportStatus, empty, exists, failed, imported
 Cohesion: 0.33
 Nodes (6): kpi(), kpiAvg(), kpiConv(), kpiNotes(), kpiTasks(), taskCounts()
 
+### Community 56 - "nativesync.zig"
+Cohesion: 0.33
+Nodes (9): build(), classItemsJson(), eventosJson(), gradesJson(), horarioJson(), inboxJson(), notasJson(), noteRowsJson() (+1 more)
+
 ### Community 57 - "initModelPicker"
 Cohesion: 0.60
 Nodes (6): initModelPicker(), aplicarConConfirmacion(), esAvisoDePago(), pintar(), precioEtiqueta(), subDeModelo()
@@ -354,21 +367,27 @@ Nodes (4): ConnState, off, on, soft
 Cohesion: 0.67
 Nodes (3): TaskScope, today, week
 
+### Community 70 - "security.zig"
+Cohesion: 0.24
+Nodes (3): generateSessionToken(), hashSessionToken(), hexEncode()
+
 ### Community 71 - "presentationRoute"
 Cohesion: 0.38
 Nodes (7): getSlidePtr(), getSlidesPtr(), importPresentation(), presentationRoute(), reorderSlides(), savePresentation(), slideValue()
 
+### Community 72 - "reminders.js"
+Cohesion: 0.47
+Nodes (8): api(), boot(), fmtLocal(), initPage(), notify(), paintTimes(), poll(), toUtcIso()
+
 ## Knowledge Gaps
-- **90 isolated node(s):** `dashboard`, `calendar`, `assistant`, `notes`, `mcp` (+85 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 354 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **90 isolated node(s):** `horario`, `tareas`, `evaluaciones`, `asistencia`, `perfil` (+85 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 357 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ImportStatus` connect `ImportStatus` to `office.zig`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
-- **What connects `dashboard`, `calendar`, `assistant` to the rest of the system?**
+- **What connects `horario`, `tareas`, `evaluaciones` to the rest of the system?**
   _90 weakly-connected nodes found - possible missing edges._
 - **Should `App` be split into smaller, more focused modules?**
   _Cohesion score 0.05512308015989901 - nodes in this community are weakly interconnected._
@@ -380,3 +399,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.07706766917293233 - nodes in this community are weakly interconnected._
 - **Should `sqlite.zig` be split into smaller, more focused modules?**
   _Cohesion score 0.07272727272727272 - nodes in this community are weakly interconnected._
+- **Should `office.zig` be split into smaller, more focused modules?**
+  _Cohesion score 0.08416389811738649 - nodes in this community are weakly interconnected._

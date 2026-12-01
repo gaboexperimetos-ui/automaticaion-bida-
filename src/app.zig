@@ -26,6 +26,7 @@ const busqueda = @import("busqueda.zig");
 const tasks = @import("tasks.zig");
 const audio = @import("audio.zig");
 const nativesync = @import("nativesync.zig");
+const reminders = @import("reminders.zig");
 
 pub const App = struct {
     allocator: std.mem.Allocator,
@@ -120,6 +121,7 @@ pub const App = struct {
         }
         if (notes.handles(path)) return notes.handle(allocator, self.db, self.config, request, username);
         if (flashcards.handles(path)) return flashcards.handle(allocator, self.db, request);
+        if (reminders.handles(path)) return reminders.handleApi(allocator, self.db, request);
 
         if (std.mem.startsWith(u8, path, "/api/ai/") or std.mem.eql(u8, path, "/dashboard/material")) {
             return ai.handle(allocator, self.db, self.config, request, &self.active_streams);
@@ -147,6 +149,11 @@ pub const App = struct {
         }
         if (std.mem.eql(u8, path, "/api/audio/transcribe")) {
             return self.audioTranscribe(allocator, request, username, if (auth) |a| a.user_id else 0);
+        }
+        // Recordatorios locales con fecha y hora; el aviso lo pinta reminders.js.
+        if (std.mem.eql(u8, path, "/dashboard/reminders")) {
+            const content = try reminders.renderPage(allocator, self.db);
+            return .{ .status = 200, .content_type = "text/html; charset=utf-8", .body = try templates.renderShell(allocator, path, content, username, true, self.config.mikareno_mcp_url) };
         }
         // Sync JSON para el cliente de escritorio nativo (GTK, sin web).
         if (std.mem.eql(u8, path, "/api/native/sync")) {
