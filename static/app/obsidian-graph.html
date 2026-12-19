@@ -290,8 +290,8 @@ const DATA = /*__GRAPH_DATA__*/null;
 
   function settle(steps) { for (let i = 0; i < steps; i++) step(); }
 
-  // Reencuadra el layout: centra en el centroide y comprime la cola larga
-  // (cadenas/outliers) con un tope radial, de modo que el núcleo llene la vista.
+  // Reparte el layout en elipse según el aspecto del recuadro: círculo en
+  // vistas cuadradas, constelación ancha en el panel incrustado.
   function normalizeLayout() {
     const vis = nodes.filter(visible);
     if (!vis.length) return;
@@ -301,14 +301,13 @@ const DATA = /*__GRAPH_DATA__*/null;
     const rs = vis.map(p => Math.hypot(p.x - cx, p.y - cy)).sort((a, b) => a - b);
     const p95 = rs[Math.min(rs.length - 1, Math.floor(rs.length * 0.95))] || 1;
     const cap = p95 * 1.12;
-    const target = Math.min(W(), H()) * 0.46;
-    const s = target / cap;
+    const rx = Math.max(30, W() * 0.46), ry = Math.max(24, H() * 0.44);
     for (const p of vis) {
-      let dx = p.x - cx, dy = p.y - cy;
+      const dx = p.x - cx, dy = p.y - cy;
       const r = Math.hypot(dx, dy) || 1;
-      const rr = Math.min(r, cap) * s;
-      p.x = cx + dx / r * rr;
-      p.y = cy + dy / r * rr;
+      const f = Math.min(r, cap) / cap;
+      p.x = cx + dx / r * f * rx;
+      p.y = cy + dy / r * f * ry;
     }
   }
 
