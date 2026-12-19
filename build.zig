@@ -9,14 +9,14 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("main.zig"),
         .target = target,
         .optimize = optimize,
-        .version = .{ .major = 1, .minor = 2, .patch = 0 },
+        .version = .{ .major = 1, .minor = 3, .patch = 0 },
     });
     exe.linkLibC();
     linkSqlite(exe);
     // La version vive en un solo sitio: build.zig. `--version` la lee de aqui
     // para que no vuelva a quedarse fija en el codigo.
     const options = b.addOptions();
-    options.addOption([]const u8, "version", "1.2.0");
+    options.addOption([]const u8, "version", "1.3.0");
     exe.root_module.addOptions("build_options", options);
     b.installArtifact(exe);
 
@@ -49,6 +49,8 @@ pub fn build(b: *std.Build) void {
     desktop_exe.linkLibC();
     desktop_exe.linkSystemLibrary("gtk+-3.0");
     desktop_exe.linkSystemLibrary("webkit2gtk-4.1");
+    // El escritorio muestra la misma version que la web: un solo numero.
+    desktop_exe.root_module.addOptions("build_options", options);
     const desktop_install = b.addInstallArtifact(desktop_exe, .{});
     const desktop_step = b.step("desktop", "Compila la app de escritorio (GTK3 + WebKit2GTK, HTML5 exacto)");
     desktop_step.dependOn(&desktop_install.step);

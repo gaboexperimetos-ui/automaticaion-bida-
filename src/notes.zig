@@ -1267,7 +1267,7 @@ fn appendIcsLine(allocator: std.mem.Allocator, output: *std.ArrayListUnmanaged(u
 /// Parsea el frontmatter YAML mínimo de una nota del vault:
 /// `title: "..."` y `tags: ...` (lista entre corchetes o separada por comas).
 /// Devuelve título, etiquetas y el cuerpo Markdown sin el frontmatter.
-fn parseFrontmatter(allocator: std.mem.Allocator, raw: []const u8) !Frontmatter {
+pub fn parseFrontmatter(allocator: std.mem.Allocator, raw: []const u8) !Frontmatter {
     if (!std.mem.startsWith(u8, raw, "---\n")) {
         return .{ .title = "", .tags = "", .body = std.mem.trim(u8, raw, "\n") };
     }
@@ -1324,7 +1324,7 @@ fn tagsValueToTags(allocator: std.mem.Allocator, raw: []const u8) ![]const u8 {
     return joined.toOwnedSlice();
 }
 
-const Frontmatter = struct {
+pub const Frontmatter = struct {
     title: []const u8,
     tags: []const u8,
     body: []const u8,

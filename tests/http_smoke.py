@@ -473,8 +473,8 @@ def run_mainline_merge_smoke(binary: Path, workspace: Path, temp: Path):
         ):
             status, headers, body = request(base, path)
             assert status == 200 and headers.get_content_type() == "application/javascript" and marker in body
-        status, _, dashboard = request(base, "/dashboard", headers={"Accept": "text/html"})
-        assert status == 200 and b"/calendar-ics.js" in dashboard
+        status, _, calendar_page = request(base, "/dashboard/calendar", headers={"Accept": "text/html"})
+        assert status == 200 and b"/calendar-ics.js" in calendar_page
 
         event = {
             "date": "2026-11-20", "title": "Retiro de estudio", "body": "Material local",

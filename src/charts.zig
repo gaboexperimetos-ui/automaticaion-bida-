@@ -40,6 +40,79 @@ fn clampPct(pct: f64) f64 {
     return pct;
 }
 
+/// Punto en coordenadas del viewBox para las curvas de área.
+pub const Point = struct { x: f64, y: f64 };
+
+fn num(allocator: std.mem.Allocator, comptime fmt: []const u8, args: anytype) ![]const u8 {
+    return std.fmt.allocPrint(allocator, fmt, args);
+}
+
+/// Curva suavizada (Catmull-Rom convertida a Bézier cúbica) y su área
+/// cerrada contra `baseline`. Es la firma visual del área héroe.
+pub const Curve = struct { line: []const u8, area: []const u8 };
+
+pub fn smoothCurve(allocator: std.mem.Allocator, pts: []const Point, baseline: f64) !Curve {
+    if (pts.len == 0) return .{ .line = "", .area = "" };
+    var buf = std.ArrayList(u8).init(allocator);
+    try buf.writer().print("M {d:.2} {d:.2}", .{ pts[0].x, pts[0].y });
+    if (pts.len == 1) {
+        return .{
+            .line = try buf.toOwnedSlice(),
+            .area = try num(allocator, "M {d:.2} {d:.2} L {d:.2} {d:.2} Z", .{ pts[0].x, pts[0].y, pts[0].x, baseline }),
+        };
+    }
+    for (0..pts.len - 1) |i| {
+        const p0 = if (i == 0) pts[0] else pts[i - 1];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = if (i + 2 < pts.len) pts[i + 2] else pts[pts.len - 1];
+        const c1x = p1.x + (p2.x - p0.x) / 6.0;
+        const c1y = p1.y + (p2.y - p0.y) / 6.0;
+        const c2x = p2.x - (p3.x - p1.x) / 6.0;
+        const c2y = p2.y - (p3.y - p1.y) / 6.0;
+        try buf.writer().print(
+            " C {d:.2} {d:.2} {d:.2} {d:.2} {d:.2} {d:.2}",
+            .{ c1x, c1y, c2x, c2y, p2.x, p2.y },
+        );
+    }
+    const line = try buf.toOwnedSlice();
+    const area = try num(
+        allocator,
+        "{s} L {d:.2} {d:.2} L {d:.2} {d:.2} Z",
+        .{ line, pts[pts.len - 1].x, baseline, pts[0].x, baseline },
+    );
+    return .{ .line = line, .area = area };
+}
+
+/// Sparkline de una KPI: línea suave con área tenue, sin ejes ni texto.
+/// `color` se aplica por CSS (`currentColor`) para que herede el tema.
+pub fn sparkline(allocator: std.mem.Allocator, values: []const u32, color: []const u8) ![]const u8 {
+    if (values.len == 0) return "";
+    var max: u32 = 0;
+    for (values) |v| max = @max(max, v);
+    // Sin actividad no se dibuja una línea plana que parezca un dato.
+    if (max == 0) return "";
+    const w: f64 = 96.0;
+    const h: f64 = 26.0;
+    const pad: f64 = 3.0;
+    const step = if (values.len <= 1) w else w / @as(f64, @floatFromInt(values.len - 1));
+    var pts = std.ArrayList(Point).init(allocator);
+    const denom = @as(f64, @floatFromInt(if (max == 0) 1 else max));
+    for (values, 0..) |v, i| {
+        const x = @as(f64, @floatFromInt(i)) * step;
+        const y = if (max == 0) h - pad else pad + (h - pad * 2.0) * (1.0 - @as(f64, @floatFromInt(v)) / denom);
+        try pts.append(.{ .x = x, .y = y });
+    }
+    const curve = try smoothCurve(allocator, pts.items, h);
+    return std.fmt.allocPrint(
+        allocator,
+        "<svg class=\"nx-kpi-spark\" viewBox=\"0 0 {d:.0} {d:.0}\" preserveAspectRatio=\"none\" aria-hidden=\"true\" style=\"color:{s}\">" ++
+            "<path class=\"nx-kpi-spark-area\" d=\"{s}\"/>" ++
+            "<path class=\"nx-kpi-spark-line\" d=\"{s}\"/></svg>",
+        .{ w, h, color, curve.area, curve.line },
+    );
+}
+
 /// Anillo de progreso. `pct` es 0–100; el texto va en el centro.
 pub fn donut(
     allocator: std.mem.Allocator,

@@ -29,4 +29,5 @@ test {
     _ = @import("audio.zig");
     _ = @import("nativesync.zig");
     _ = @import("reminders.zig");
+    _ = @import("obsidian_graph.zig");
 }

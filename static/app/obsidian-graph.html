@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Grafo · SegundoCerebro</title>
+<style>
+  :root {
+    --bg: #0f0c16;
+    --bg2: #14101c;
+    --surface: #1b1626;
+    --surface2: #221c31;
+    --line: rgba(255,255,255,.08);
+    --text: #ece8f4;
+    --muted: #9a94ab;
+    --accent: #a78bfa;
+    --accent2: #7c8bff;
+    --teal: #34d399;
+    --ghost: #6b6580;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  body.embed header, body.embed .legend { display: none; }
+
+  header {
+    flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 12px 18px; background: linear-gradient(180deg, rgba(20,16,28,.96), rgba(20,16,28,.78));
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .orb { width: 30px; height: 30px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 30% 25%, #d7c9ff, #7c5cff 45%, #2a1d63 80%);
+    box-shadow: 0 0 18px rgba(124,92,255,.55), inset 0 -2px 6px rgba(0,0,0,.4); }
+  .brand h1 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: .1px; white-space: nowrap; }
+  .brand p { margin: 0; font-size: 10.5px; color: var(--muted); }
+  .stats { display: flex; gap: 14px; margin-left: 6px; }
+  .stats b { color: var(--text); font-size: 12.5px; }
+  .stats span { color: var(--muted); font-size: 10px; display: block; }
+  .stats .stat { line-height: 1.15; }
+  .back { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 12px;
+    text-decoration: none; transition: .15s; }
+  .back:hover { color: var(--text); border-color: rgba(167,139,250,.45); }
+
+  .search { position: relative; margin-left: auto; }
+  .search input {
+    width: clamp(160px, 26vw, 280px); padding: 9px 12px 9px 34px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 13px;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search input:focus { border-color: rgba(167,139,250,.55); box-shadow: 0 0 0 3px rgba(167,139,250,.15); }
+  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search .hint { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--muted); }
+
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; color: var(--muted); cursor: pointer; user-select: none; }
+  .seg:hover { color: var(--text); border-color: rgba(255,255,255,.16); }
+  .seg input { accent-color: var(--accent); width: 13px; height: 13px; margin: 0; }
+  button.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 12px;
+    cursor: pointer; transition: .15s; }
+  button.btn:hover { border-color: rgba(167,139,250,.45); background: var(--surface2); }
+  button.btn.primary { background: linear-gradient(180deg, #8b6cff, #6b4fe0); border-color: transparent;
+    box-shadow: 0 8px 20px rgba(107,79,224,.35); }
+  button.btn.primary:hover { filter: brightness(1.08); }
+
+  main { position: relative; flex: 1; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas.grabbing { cursor: grabbing; }
+
+  .legend { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px;
+    padding: 10px 12px; border-radius: 11px; background: rgba(20,16,28,.82); border: 1px solid var(--line);
+    backdrop-filter: blur(8px); font-size: 11px; color: var(--muted); }
+  .legend .row { display: flex; align-items: center; gap: 7px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .dot.note { background: var(--accent); }
+  .dot.tag { background: var(--teal); }
+  .dot.ghost { background: transparent; border: 1px dashed var(--ghost); }
+
+  .panel {
+    position: absolute; top: 0; right: 0; height: 100%; width: min(430px, 94vw);
+    background: linear-gradient(180deg, #171226, #120e1e); border-left: 1px solid var(--line);
+    box-shadow: -20px 0 60px rgba(0,0,0,.45); transform: translateX(102%); transition: transform .28s cubic-bezier(.4,.0,.2,1);
+    display: flex; flex-direction: column; z-index: 6;
+  }
+  .panel.open { transform: none; }
+  .panel-head { flex: none; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+  .panel-head .top { display: flex; align-items: flex-start; gap: 10px; }
+  .panel-head h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.25; word-break: break-word; }
+  .panel-head .close { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--muted); cursor: pointer; font-size: 16px; }
+  .panel-head .close:hover { color: var(--text); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { padding: 3px 9px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line);
+    font-size: 10.5px; color: var(--muted); }
+  .chip.folder { color: var(--accent); }
+  .chip.tag { color: var(--teal); }
+  .panel-body { flex: 1; overflow: auto; padding: 16px 18px 28px; }
+  .panel-body::-webkit-scrollbar { width: 9px; }
+  .panel-body::-webkit-scrollbar-thumb { background: #312a44; border-radius: 8px; }
+  .md { font-size: 13.5px; line-height: 1.62; color: #d9d4e6; overflow-wrap: anywhere; }
+  .md h1,.md h2,.md h3,.md h4 { color: #fff; line-height: 1.25; margin: 1.1em 0 .45em; font-weight: 650; }
+  .md h1 { font-size: 20px; } .md h2 { font-size: 17px; } .md h3 { font-size: 15px; } .md h4 { font-size: 13.5px; }
+  .md p { margin: .6em 0; }
+  .md ul { margin: .4em 0; padding-left: 1.25em; }
+  .md li { margin: .18em 0; }
+  .md code { background: #241d35; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+  .md pre { background: #0d0a16; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; overflow: auto; font-size: 12px; }
+  .md pre code { background: none; border: 0; padding: 0; }
+  .md blockquote { margin: .6em 0; padding: .2em .9em; border-left: 3px solid var(--accent); color: var(--muted); }
+  .md a.wl { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(167,139,250,.5); cursor: pointer; }
+  .md a.wl:hover { background: rgba(167,139,250,.12); }
+  .md a.wl.broken { color: var(--ghost); border-bottom-style: dotted; }
+  .empty { color: var(--muted); font-size: 13px; }
+
+  .toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(10px);
+    padding: 8px 14px; border-radius: 10px; background: rgba(30,24,44,.95); border: 1px solid var(--line);
+    font-size: 12px; color: var(--text); opacity: 0; pointer-events: none; transition: .25s; z-index: 8; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 720px) {
+    header { padding: 10px 12px; gap: 10px; }
+    .stats { display: none; }
+    .brand p { display: none; }
+    .search { margin-left: 0; order: 3; width: 100%; }
+    .search input { width: 100%; }
+    .controls { margin-left: auto; }
+    .legend { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="orb" aria-hidden="true"></div>
+    <div>
+      <h1>SegundoCerebro</h1>
+      <p id="gen">grafo de notas</p>
+    </div>
+  </div>
+  <a class="back" href="/dashboard/notes" title="Volver a las notas de Nova">← Nova</a>
+  <div class="stats" id="stats"></div>
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="q" type="search" placeholder="Buscar nota…" autocomplete="off" spellcheck="false">
+    <span class="hint" id="qhint"></span>
+  </div>
+  <div class="controls">
+    <label class="seg" title="Mostrar etiquetas como nodos"><input type="checkbox" id="showTags"> Etiquetas</label>
+    <label class="seg" title="Mostrar enlaces a notas inexistentes"><input type="checkbox" id="showGhosts" checked> Rotos</label>
+    <button class="btn" id="fit" title="Encajar vista">Encajar</button>
+  </div>
+</header>
+<main>
+  <canvas id="cv"></canvas>
+  <div class="legend">
+    <div class="row"><span class="dot note"></span> Nota</div>
+    <div class="row"><span class="dot tag"></span> Etiqueta</div>
+    <div class="row"><span class="dot ghost"></span> Enlace roto</div>
+  </div>
+  <aside class="panel" id="panel" aria-hidden="true">
+    <div class="panel-head">
+      <div class="top">
+        <h2 id="ptitle">—</h2>
+        <button class="close" id="pclose" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="meta" id="pmeta"></div>
+    </div>
+    <div class="panel-body"><div class="md" id="pbody"></div></div>
+  </aside>
+  <div class="toast" id="toast"></div>
+</main>
+<script>
+const DATA = /*__GRAPH_DATA__*/null;
+(function () {
+  "use strict";
+  const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+  if (EMBED) document.body.classList.add("embed");
+  const canvas = document.getElementById("cv");
+  const ctx = canvas.getContext("2d");
+  const panel = document.getElementById("panel");
+  const ptitle = document.getElementById("ptitle");
+  const pmeta = document.getElementById("pmeta");
+  const pbody = document.getElementById("pbody");
+  const toastEl = document.getElementById("toast");
+  const q = document.getElementById("q");
+  const qhint = document.getElementById("qhint");
+
+  const nodes = DATA.nodes.map(n => Object.assign({}, n, { x: 0, y: 0, vx: 0, vy: 0, r: 0 }));
+  const index = new Map(nodes.map((n, i) => [n.id, i]));
+  const byTitle = new Map();
+  const byTitleFold = new Map();
+  function fold(s){ return s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+  for (const n of nodes) {
+    if (n.type === "note") { byTitle.set(n.title.toLowerCase(), n.id); byTitleFold.set(fold(n.title), n.id); }
+  }
+  const links = DATA.links
+    .map(l => ({ s: index.get(l.s), t: index.get(l.t), w: l.w, type: l.type }))
+    .filter(l => l.s !== undefined && l.t !== undefined);
+
+  const adj = nodes.map(() => []);
+  for (const l of links) { adj[l.s].push(l.t); adj[l.t].push(l.s); }
+
+  // stats
+  const s = DATA.stats;
+  document.getElementById("gen").textContent = "grafo de notas · " + DATA.generated;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${s.notes}</b><span>notas</span></div>` +
+    `<div class="stat"><b>${s.links}</b><span>enlaces</span></div>` +
+    `<div class="stat"><b>${s.tags}</b><span>etiquetas</span></div>` +
+    `<div class="stat"><b>${s.ghosts}</b><span>rotos</span></div>`;
+
+  const W = () => canvas.clientWidth;
+  const H = () => canvas.clientHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let view = { x: 0, y: 0, k: 1 };
+  let hovered = -1, selected = -1, dragging = -1;
+  let showTags = false, showGhosts = true;
+  let matches = null;
+  let alpha = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W() * dpr);
+    canvas.height = Math.round(H() * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", () => { resize(); });
+
+  function seed() {
+    const N = nodes.length;
+    const R = 180 + N * 4;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + (i % 3) * 0.3;
+      const rr = R * (0.45 + 0.55 * ((i * 2654435761) % 1000) / 1000);
+      nodes[i].x = Math.cos(a) * rr;
+      nodes[i].y = Math.sin(a) * rr;
+      nodes[i].vx = 0; nodes[i].vy = 0;
+      const deg = nodes[i].degree || 0;
+      nodes[i].r = 5 + Math.sqrt(deg) * 2.1 + (nodes[i].type === "note" ? 1.5 : 0);
+    }
+  }
+
+  function step() {
+    const n = nodes.length;
+    const K = 130;            // distancia ideal entre nodos
+    const REP = 0.02;         // repulsión k^2/d
+    const ATT = 0.0022;       // atracción d^2/k
+    const CENTER = 0.05;
+    const DAMP = 0.8, MAXV = 18;
+    // repulsión entre todos los pares
+    for (let i = 0; i < n; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = nodes[j];
+        let dx = a.x - b.x, dy = a.y - b.y;
+        let d2 = dx * dx + dy * dy;
+        if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
+        const d = Math.sqrt(d2);
+        const f = (K * K / d) * REP;
+        const ux = dx / d, uy = dy / d;
+        a.vx += ux * f; a.vy += uy * f;
+        b.vx -= ux * f; b.vy -= uy * f;
+      }
+    }
+    // atracción por enlaces
+    for (const l of links) {
+      const a = nodes[l.s], b = nodes[l.t];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+      const f = (d * d / K) * ATT;
+      const ux = dx / d, uy = dy / d;
+      a.vx += ux * f; a.vy += uy * f;
+      b.vx -= ux * f; b.vy -= uy * f;
+    }
+    // centrado suave + amortiguación
+    for (const p of nodes) {
+      p.vx -= p.x * CENTER; p.vy -= p.y * CENTER;
+      p.vx *= DAMP; p.vy *= DAMP;
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp > MAXV) { p.vx = p.vx / sp * MAXV; p.vy = p.vy / sp * MAXV; }
+      p.x += p.vx; p.y += p.vy;
+    }
+  }
+
+  function settle(steps) { for (let i = 0; i < steps; i++) step(); }
+
+  // Reencuadra el layout: centra en el centroide y comprime la cola larga
+  // (cadenas/outliers) con un tope radial, de modo que el núcleo llene la vista.
+  function normalizeLayout() {
+    const vis = nodes.filter(visible);
+    if (!vis.length) return;
+    let cx = 0, cy = 0;
+    for (const p of vis) { cx += p.x; cy += p.y; }
+    cx /= vis.length; cy /= vis.length;
+    const rs = vis.map(p => Math.hypot(p.x - cx, p.y - cy)).sort((a, b) => a - b);
+    const p95 = rs[Math.min(rs.length - 1, Math.floor(rs.length * 0.95))] || 1;
+    const cap = p95 * 1.12;
+    const target = Math.min(W(), H()) * 0.46;
+    const s = target / cap;
+    for (const p of vis) {
+      let dx = p.x - cx, dy = p.y - cy;
+      const r = Math.hypot(dx, dy) || 1;
+      const rr = Math.min(r, cap) * s;
+      p.x = cx + dx / r * rr;
+      p.y = cy + dy / r * rr;
+    }
+  }
+
+  function fitView(animate) {
+    if (!nodes.length) return;
+    let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+    for (const p of nodes) {
+      if (!visible(p)) continue;
+      minx = Math.min(minx, p.x - p.r); maxx = Math.max(maxx, p.x + p.r);
+      miny = Math.min(miny, p.y - p.r); maxy = Math.max(maxy, p.y + p.r);
+    }
+    if (!isFinite(minx)) return;
+    const pad = Math.min(90, Math.min(W(), H()) * 0.12);
+    const kx = (W() - pad * 2) / Math.max(maxx - minx, 1);
+    const ky = (H() - pad * 2) / Math.max(maxy - miny, 1);
+    const k = Math.max(0.25, Math.min(2.6, Math.min(kx, ky)));
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    view.k = k;
+    view.x = W() / 2 - cx * k;
+    view.y = H() / 2 - cy * k;
+  }
+
+  const typeVisible = n => (n.type === "tag" ? showTags : n.type === "ghost" ? showGhosts : true);
+  function visible(n) { return typeVisible(n); }
+
+  function nodeColor(n) {
+    if (n.type === "tag") return "#34d399";
+    if (n.type === "ghost") return "#6b6580";
+    // tono estable por carpeta
+    let h = 0; const f = n.folder || n.title;
+    for (let i = 0; i < f.length; i++) h = (h * 31 + f.charCodeAt(i)) & 0xffff;
+    return `hsl(${250 + (h % 70) - 35}, 72%, 68%)`;
+  }
+
+  function activeNeighbors() {
+    const id = selected >= 0 ? selected : hovered;
+    if (id < 0) return null;
+    const set = new Set([id]);
+    for (const j of adj[id]) set.add(j);
+    return set;
+  }
+
+  function draw() {
+    const w = W(), h = H();
+    ctx.clearRect(0, 0, w, h);
+    // fondo con halo
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.38, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+    g.addColorStop(0, "rgba(90,64,170,.16)");
+    g.addColorStop(1, "rgba(15,12,22,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    const k = view.k, ox = view.x, oy = view.y;
+    const SX = x => x * k + ox, SY = y => y * k + oy;
+    const active = activeNeighbors();
+
+    // enlaces
+    for (const l of links) {
+      const a = nodes[l.s], b = nodes[l.t];
+      if (!visible(a) || !visible(b)) continue;
+      const isActive = active && active.has(l.s) && active.has(l.t);
+      if (active && !isActive) ctx.globalAlpha = 0.05;
+      else if (l.type === "tag") ctx.globalAlpha = isActive ? 0.55 : 0.16;
+      else if (l.type === "ghost") ctx.globalAlpha = isActive ? 0.6 : 0.18;
+      else ctx.globalAlpha = isActive ? 0.8 : 0.28;
+      ctx.strokeStyle = l.type === "tag" ? "#34d399" : l.type === "ghost" ? "#8a83a8" : "#8f7bd8";
+      ctx.lineWidth = (isActive ? 1.6 : 0.9) * (l.w > 1 ? 1.2 : 1);
+      ctx.beginPath(); ctx.moveTo(SX(a.x), SY(a.y)); ctx.lineTo(SX(b.x), SY(b.y)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // nodos
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!visible(n)) continue;
+      const x = SX(n.x), y = SY(n.y);
+      if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue;
+      const r = Math.max(2.5, n.r * k);
+      const dim = active && !active.has(i);
+      const glow = i === selected || i === hovered;
+      if (dim) ctx.globalAlpha = 0.16;
+      if (glow) {
+        ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.fillStyle = "rgba(167,139,250,.18)"; ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+      if (n.type === "ghost") {
+        ctx.fillStyle = "rgba(20,16,28,.85)"; ctx.fill();
+        ctx.setLineDash([2, 2]); ctx.strokeStyle = "#8a83a8"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = nodeColor(n); ctx.fill();
+        ctx.lineWidth = 1.4; ctx.strokeStyle = "rgba(10,8,16,.7)"; ctx.stroke();
+      }
+      if (i === selected) {
+        ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 7); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      // etiquetas
+      const showLabel = i === selected || i === hovered ||
+        (matches && matches.has(i)) ||
+        (k > 1.15 && n.type === "note") || (k > 1.7 && n.type !== "note");
+      if (showLabel && !dim) {
+        ctx.globalAlpha = 1;
+        ctx.font = `${i === selected ? 600 : 500} ${Math.max(10, 11)}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        const label = n.title.length > 26 ? n.title.slice(0, 25) + "…" : n.title;
+        const tw = ctx.measureText(label).width;
+        const lx = x, ly = y + r + 5;
+        ctx.fillStyle = "rgba(15,12,22,.72)";
+        ctx.fillRect(lx - tw / 2 - 4, ly - 1, tw + 8, 15);
+        ctx.fillStyle = i === selected ? "#fff" : "rgba(236,232,244,.92)";
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  let sim = true, fitted = false;
+  let openHash = location.hash.replace(/^#/, "").length > 1;
+  function frame() {
+    if (!fitted && W() > 0 && H() > 0) {
+      normalizeLayout(); fitView(false); fitted = true;
+      if (openHash) {
+        openHash = false;
+        const t = decodeURIComponent(location.hash.replace(/^#(?:nota=)?/, ""));
+        const id = byTitleFold.get(fold(t));
+        const i = id !== undefined ? index.get(id) : undefined;
+        if (i !== undefined) {
+          selected = i;
+          panel.style.transition = "none";
+          paintPanel(i);
+          requestAnimationFrame(() => requestAnimationFrame(() => { panel.style.transition = ""; }));
+        }
+      }
+    }
+    if (sim && dragging < 0) { step(); step(); }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // --- interacción ---
+  function toWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left, py = clientY - rect.top;
+    return { x: (px - view.x) / view.k, y: (py - view.y) / view.k, px, py };
+  }
+  function hitTest(px, py) {
+    let best = -1, bestD = Infinity;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const n = nodes[i];
+      if (!visible(n)) continue;
+      const x = n.x * view.k + view.x, y = n.y * view.k + view.y;
+      const r = Math.max(6, n.r * view.k + 5);
+      const d = (x - px) * (x - px) + (y - py) * (y - py);
+      if (d <= r * r && d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  let panning = false, moved = false, downPos = null, pointerId = null;
+
+  canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointerId = e.pointerId;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const hit = hitTest(px, py);
+    moved = false; downPos = { x: px, y: py };
+    if (hit >= 0) { dragging = hit; selected = hit; paintPanel(hit); }
+    else { panning = true; canvas.classList.add("grabbing"); }
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    if (dragging >= 0 && e.pointerId === pointerId) {
+      const w = toWorld(e.clientX, e.clientY);
+      nodes[dragging].x = w.x; nodes[dragging].y = w.y;
+      nodes[dragging].vx = 0; nodes[dragging].vy = 0;
+      alpha = 0.6; moved = true;
+      return;
+    }
+    if (panning && e.pointerId === pointerId) {
+      view.x += e.movementX; view.y += e.movementY;
+      if (downPos && (Math.abs(px - downPos.x) > 3 || Math.abs(py - downPos.y) > 3)) moved = true;
+      return;
+    }
+    const hit = hitTest(px, py);
+    if (hit !== hovered) { hovered = hit; canvas.style.cursor = hit >= 0 ? "pointer" : "grab"; }
+  });
+
+  function endPointer(e) {
+    if (dragging >= 0) {
+      if (!moved) { /* click ya seleccionó */ }
+      dragging = -1;
+    }
+    if (panning) { panning = false; canvas.classList.remove("grabbing"); }
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    pointerId = null;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const factor = Math.exp(-e.deltaY * 0.0015);
+    const nk = Math.max(0.2, Math.min(5, view.k * factor));
+    const wx = (px - view.x) / view.k, wy = (py - view.y) / view.k;
+    view.x = px - wx * nk; view.y = py - wy * nk; view.k = nk;
+  }, { passive: false });
+
+  // --- panel ---
+  function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+  function resolveWiki(raw) {
+    let t = raw.split("|")[0].split("#")[0].trim();
+    if (t.toLowerCase().endsWith(".md")) t = t.slice(0, -3);
+    return byTitle.get(t.toLowerCase()) || byTitleFold.get(fold(t)) || byTitleFold.get(fold(t.split("/").pop())) || null;
+  }
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/\[\[([^\]]+)\]\]/g, (m, inner) => {
+      const id = resolveWiki(inner);
+      const label = inner.split("|")[1] || inner.split("#")[0];
+      return id ? `<a class="wl" data-id="${id}">${label}</a>` : `<span class="wl broken">${label}</span>`;
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    return s;
+  }
+  function renderMarkdown(text) {
+    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    let out = [], para = [], list = false, code = false, codeBuf = [];
+    function flushPara() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
+    function flushList() { if (list) { out.push("</ul>"); list = false; } }
+    for (let line of lines) {
+      if (/^\s*```/.test(line)) {
+        if (code) { out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>"); codeBuf = []; code = false; }
+        else { flushPara(); flushList(); code = true; }
+        continue;
+      }
+      if (code) { codeBuf.push(line); continue; }
+      const h = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);
+      if (h) { flushPara(); flushList(); const lv = Math.min(h[1].length, 4); out.push(`<h${lv}>${inline(h[2])}</h${lv}>`); continue; }
+      if (/^\s*[-*+]\s+/.test(line)) { flushPara(); if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + inline(line.replace(/^\s*[-*+]\s+/, "")) + "</li>"); continue; }
+      if (/^\s*>\s?/.test(line)) { flushPara(); flushList(); out.push("<blockquote>" + inline(line.replace(/^\s*>\s?/, "")) + "</blockquote>"); continue; }
+      if (line.trim() === "") { flushPara(); flushList(); continue; }
+      flushList(); para.push(line.trim());
+    }
+    flushPara(); flushList();
+    if (code && codeBuf.length) out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>");
+    return out.join("\n") || '<p class="empty">Nota vacía.</p>';
+  }
+
+  function paintPanel(i) {
+    const n = nodes[i];
+    if (!n) return;
+    selected = i;
+    if (n.type !== "note") {
+      ptitle.textContent = n.title;
+      pmeta.innerHTML = `<span class="chip">${n.type === "tag" ? "Etiqueta" : "Enlace roto"}</span>`;
+      pbody.innerHTML = n.type === "tag"
+        ? '<p class="empty">Etiqueta del vault. Selecciona una nota para ver su contenido.</p>'
+        : '<p class="empty">Este enlace apunta a una nota que no existe (todavía).</p>';
+      panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
+      return;
+    }
+    ptitle.textContent = n.title;
+    let meta = "";
+    if (n.folder) meta += `<span class="chip folder">${esc(n.folder)}</span>`;
+    meta += `<span class="chip">${n.degree} enlaces</span>`;
+    for (const t of n.tags.slice(0, 6)) meta += `<span class="chip tag">#${esc(t)}</span>`;
+    pmeta.innerHTML = meta;
+    pbody.innerHTML = renderMarkdown(n.content);
+    panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
+    panel.querySelector(".panel-body").scrollTop = 0;
+  }
+
+  function closePanel() { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); selected = -1; }
+  document.getElementById("pclose").addEventListener("click", closePanel);
+  pbody.addEventListener("click", e => {
+    const a = e.target.closest("a.wl[data-id]");
+    if (!a) return;
+    const i = index.get(a.getAttribute("data-id"));
+    if (i !== undefined) {
+      selected = i;
+      paintPanel(i);
+      centerOn(i, true);
+    }
+  });
+
+  function centerOn(i, animate) {
+    const n = nodes[i];
+    view.x = W() / 2 - n.x * view.k;
+    view.y = H() / 2 - n.y * view.k;
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  // --- búsqueda ---
+  q.addEventListener("input", () => {
+    const term = fold(q.value);
+    if (!term) { matches = null; qhint.textContent = ""; return; }
+    matches = new Set();
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.type !== "note") continue;
+      if (fold(n.title).includes(term) || fold(n.content).includes(term)) matches.add(i);
+    }
+    qhint.textContent = matches.size ? matches.size : "0";
+  });
+  q.addEventListener("keydown", e => {
+    if (e.key === "Enter" && matches && matches.size) {
+      const first = [...matches].sort((a, b) => (nodes[b].degree - nodes[a].degree))[0];
+      selected = first; paintPanel(first); centerOn(first, true);
+      toast("→ " + nodes[first].title);
+    }
+    if (e.key === "Escape") { q.value = ""; matches = null; qhint.textContent = ""; }
+  });
+
+  document.getElementById("showTags").addEventListener("change", e => { showTags = e.target.checked; });
+  document.getElementById("showGhosts").addEventListener("change", e => { showGhosts = e.target.checked; });
+  document.getElementById("fit").addEventListener("click", () => fitView(true));
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") closePanel();
+  });
+
+  // Control remoto desde el panel de Apuntes (iframe).
+  window.addEventListener("message", e => {
+    const d = e.data;
+    if (!d || d.type !== "nx-graph") return;
+    if (d.cmd === "fit") { fitView(true); return; }
+    const factor = d.cmd === "in" ? 1.25 : 0.8;
+    const cx = W() / 2, cy = H() / 2;
+    const nk = Math.max(0.2, Math.min(5, view.k * factor));
+    const wx = (cx - view.x) / view.k, wy = (cy - view.y) / view.k;
+    view.x = cx - wx * nk; view.y = cy - wy * nk; view.k = nk;
+  });
+
+  // --- arranque ---
+  resize();
+  seed();
+  settle(1000);
+  sim = false;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

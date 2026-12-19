@@ -450,6 +450,120 @@ kbd { padding: 2px 5px; color: var(--sp-text-muted); background: rgba(255,255,25
   --nova-lime: var(--nx-orange);
   --nova-danger: var(--nx-danger);
 }
+/* Aurora — tema claro lavanda con barra lateral navy. Replica el lenguaje
+   del referente V35 sin cambiar la estructura de Nébula. Vive en nova.css
+   (no en themes.css) para sobrevivir al CSS por grupos. */html[data-theme="aurora"] {
+  --nx-bg: #f2effb;
+  --nx-bg-deep: #e9e4f8;
+  --nx-sidebar: #0b1035;
+  --nx-surface: #ffffff;
+  --nx-surface-2: #ffffff;
+  --nx-surface-3: #ece7fb;
+  --nx-line: rgba(109, 90, 230, .16);
+  --nx-line-rgb: 109, 90, 230;
+  --nx-line-soft: rgba(109, 90, 230, .10);
+  --nx-text: #1b1740;
+  --nx-text-2: #4a4470;
+  --nx-muted: #6f6a92;
+  --nx-faint: #9a94b8;
+  --nx-accent: #6d5ae6;
+  --nx-accent-1: #6d5ae6;
+  --nx-accent-2: #8b7bf0;
+  --nx-accent-3: #5a45d6;
+  --nx-accent-rgb: 109, 90, 230;
+  --nx-accent-strong: #5a45d6;
+  --nx-accent-strong-rgb: 90, 69, 214;
+  --nx-accent-soft: rgba(109, 90, 230, .12);
+  --nx-on-accent: #ffffff;
+  --nx-on-accent-rgb: 255, 255, 255;
+  --nx-blue: #2f8fd8;
+  --nx-blue-rgb: 47, 143, 216;
+  --nx-orange: #e08a2e;
+  --nx-orange-rgb: 224, 138, 46;
+  --nx-danger: #d6455a;
+  --nx-danger-rgb: 214, 69, 90;
+  --nx-success: #199a72;
+  --nx-success-rgb: 25, 154, 114;
+  --nx-shadow-rgb: 60, 42, 130;
+  --nx-plum-rgb: 90, 69, 214;
+  --nx-gradient: linear-gradient(105deg, #6d5ae6, #8b7bf0);
+  --nx-panel-gradient: linear-gradient(160deg, rgba(109, 90, 230, .06), rgba(109, 90, 230, .015) 55%), #ffffff;
+  --nx-shadow: 0 24px 60px rgba(60, 42, 130, .16);
+  --nx-shadow-nebula: 0 18px 44px rgba(60, 42, 130, .16);
+  --sp-bg: #f2effb;
+  --sp-bg-deep: #e9e4f8;
+  --sp-surface: #ffffff;
+  --sp-surface-raised: #ffffff;
+  --sp-surface-high: #ece7fb;
+  --sp-surface-highest: #e2dcf6;
+  --sp-border: rgba(109, 90, 230, .16);
+  --sp-border-soft: rgba(109, 90, 230, .09);
+  --sp-text: #1b1740;
+  --sp-text-secondary: #4a4470;
+  --sp-text-muted: #6f6a92;
+  --sp-teal: #199a72;
+  --sp-teal-soft: rgba(25, 154, 114, .12);
+  --sp-lime: #6d5ae6;
+  --sp-lime-soft: rgba(109, 90, 230, .12);
+  --sp-violet: #e08a2e;
+  --sp-violet-soft: rgba(224, 138, 46, .12);
+  --sp-error: #d6455a;
+  --c-background: 242, 239, 251;
+  --c-on-background: 27, 23, 64;
+  --c-surface: 255, 255, 255;
+  --c-surface-dim: 233, 228, 248;
+  --c-surface-bright: 226, 220, 246;
+  --c-surface-lowest: 233, 228, 248;
+  --c-surface-low: 242, 239, 251;
+  --c-surface-container: 236, 231, 251;
+  --c-surface-high: 226, 220, 246;
+  --c-surface-highest: 226, 220, 246;
+  --c-surface-variant: 236, 231, 251;
+  --c-on-surface: 27, 23, 64;
+  --c-on-surface-variant: 74, 68, 112;
+  --c-inverse-surface: 27, 23, 64;
+  --c-inverse-on-surface: 242, 239, 251;
+  --c-outline: 111, 106, 146;
+  --c-outline-variant: 214, 208, 235;
+  --c-surface-tint: 109, 90, 230;
+  --c-primary: 109, 90, 230;
+  --c-on-primary: 255, 255, 255;
+  --c-primary-container: 109, 90, 230;
+  --c-on-primary-container: 255, 255, 255;
+  --c-inverse-primary: 90, 69, 214;
+  --c-error: 214, 69, 90;
+  --c-on-error: 255, 255, 255;
+  --c-error-container: 236, 231, 251;
+  --c-on-error-container: 214, 69, 90;
+}
+/* La barra lateral mantiene el navy del referente: dentro de ella los
+   textos y superficies vuelven a ser claros. */html[data-theme="aurora"] .nx-sidebar {
+  --nx-text: #f3f0ff;
+  --nx-text-2: #c9c3ea;
+  --nx-muted: #9a93c4;
+  --nx-faint: #6f699c;
+  --nx-line: rgba(255, 255, 255, .10);
+  --nx-line-rgb: 255, 255, 255;
+  --nx-line-soft: rgba(255, 255, 255, .06);
+  --nx-surface: #0b1035;
+  --nx-surface-2: rgba(255, 255, 255, .06);
+  --nx-surface-3: rgba(255, 255, 255, .11);
+  --nx-accent: #a99cff;
+  --nx-accent-strong: #c4baff;
+  --nx-accent-soft: rgba(169, 156, 255, .16);
+  color: #f3f0ff;
+  background: #0b1035;
+}
+html[data-theme="aurora"] body::before {
+  background:
+    radial-gradient(circle at 80% -10%, rgba(109, 90, 230, .16), transparent 34rem),
+    radial-gradient(circle at 8% 4%, rgba(139, 123, 240, .10), transparent 26rem);
+}
+html[data-theme="aurora"] .nx-sidebar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 18px 50px rgba(11, 16, 53, .20);
+}
 body { background: var(--nx-bg); color: var(--nx-text); font-size: 15px; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 78% -10%, rgba(167,139,250,.035), transparent 32rem); }
 h1, h2, h3, h4 { letter-spacing: -.025em; }
@@ -544,6 +658,7 @@ a { text-decoration: none; }
 .nx-button-primary:hover { background: var(--nx-accent-strong); border-color: var(--nx-accent-strong); }
 .nx-button-secondary { color: var(--nx-text-2); background: var(--nx-surface); border-color: var(--nx-line); }
 .nx-button-secondary:hover { color: var(--nx-text); background: var(--nx-surface-3); border-color: #405172; }
+.nx-text-link { display: inline-flex; align-items: center; gap: 6px; color: var(--nx-accent); font-size: 11px; font-weight: 600; }
 .nx-text-link .material-symbols-outlined { font-size: 15px; }
 .nx-panel { min-width: 0; padding: 22px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: var(--nx-radius); }
 .nx-panel-head, .nx-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -552,6 +667,7 @@ a { text-decoration: none; }
 .nx-panel-head .nx-eyebrow, .nx-section-head .nx-eyebrow { margin-bottom: 5px; }
 .nx-panel-head h2, .nx-section-head h2 { margin: 0; font: 600 19px/1.25 "Space Grotesk", sans-serif; }
 .nx-section-head > p, .nx-section-head > span { max-width: 420px; margin: 0; color: var(--nx-muted); font-size: 11px; text-align: right; }
+.nx-panel-intro { margin: -5px 0 17px; color: var(--nx-text-2); font-size: 12px; line-height: 1.6; }
 .nx-panel-foot .material-symbols-outlined { font-size: 14px; }
 .nx-classroom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
 .nx-classroom-card { display: grid; gap: 6px; padding: 15px; border: 1px solid var(--nx-line); border-radius: 12px; background: var(--nx-surface-2); color: inherit; text-decoration: none; transition: border-color .16s, transform .16s; }
@@ -564,7 +680,12 @@ a { text-decoration: none; }
 .nx-classroom-upcoming { margin: 18px 0 0; }
 .nx-classroom-upcoming .nx-panel-head { align-items: flex-start; }
 .nx-classroom-upcoming .nx-text-link { white-space: nowrap; }
+.nx-field { display: grid; gap: 7px; min-width: 0; }
+.nx-field label, .nx-field-label { color: var(--nx-text-2); font-size: 11px; font-weight: 600; }
+.nx-field input, .nx-field select, .nx-field textarea { width: 100%; min-height: 43px; padding: 10px 12px; background: #0d1524; border: 1px solid var(--nx-line); border-radius: 9px; font-size: 12px; }
+.nx-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .nx-input-with-icon > .material-symbols-outlined { position: absolute; left: 12px; top: 50%; z-index: 1; transform: translateY(-50%); color: var(--nx-muted); font-size: 18px; pointer-events: none; }
+.nx-privacy-note { display: flex; align-items: flex-start; gap: 7px; margin: 16px 0 0; color: var(--nx-muted); font-size: 10px; line-height: 1.5; }
 .nx-privacy-note .material-symbols-outlined { flex: none; font-size: 15px; }
 .nx-table-wrap { width: 100%; overflow-x: auto; }
 .nx-table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -576,6 +697,7 @@ a { text-decoration: none; }
 .nx-sync-link > .material-symbols-outlined { color: var(--nx-muted); font-size: 15px; }
 .nx-week-title a .material-symbols-outlined { font-size: 13px; }
 .nx-week-days > div.bg-primary-container\/15 { background: var(--nx-accent-soft) !important; border-color: rgba(167,139,250,.2); }
+.nx-ai-resume .p-3 { padding: 0 !important; background: transparent !important; }
 .nx-dashboard-ai-actions button > .material-symbols-outlined { color: var(--nx-accent); font-size: 18px; }
 .nx-dashboard-ai-actions button > .material-symbols-outlined:last-child { color: var(--nx-muted); font-size: 15px; }
 .nx-create-grid button .material-symbols-outlined { font-size: 16px; }
@@ -614,10 +736,55 @@ a { text-decoration: none; }
 #note-editor:focus { box-shadow: none; }
 .nx-graph-controls .material-symbols-outlined { font-size: 14px; }
 .nx-note-export .material-symbols-outlined { font-size: 15px; }
+/* Integraciones y configuración ---------------------------------------- */.nx-mcp-metrics { display: flex; gap: 18px; padding: 13px 16px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: 11px; }
+.nx-mcp-metrics > div { display: grid; gap: 3px; }
+.nx-mcp-metrics span { color: var(--nx-muted); font-size: 8px; text-transform: uppercase; }
+.nx-mcp-metrics strong { font-size: 12px; }
+.nx-services { margin-bottom: 18px; padding: 22px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: var(--nx-radius); }
+.nx-service-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.nx-service-card { padding: 16px; background: var(--nx-surface-2); border: 1px solid var(--nx-line); border-radius: 11px; }
+.nx-service-card > header { display: flex; align-items: center; justify-content: space-between; }
 .nx-service-card > header > .material-symbols-outlined { color: var(--nx-accent); font-size: 22px; }
+.nx-service-card h3 { margin: 15px 0 6px; font-size: 16px; }
+.nx-service-card > p { min-height: 38px; margin: 0; color: var(--nx-text-2); font-size: 11px; line-height: 1.55; }
+.nx-service-card footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 15px; padding-top: 11px; color: var(--nx-muted); border-top: 1px solid var(--nx-line); font-size: 9px; }
+.nx-service-card code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-mcp-layout { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(290px,.75fr); gap: 18px; }
+.nx-router, .nx-playground, .nx-telemetry { padding: 22px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: var(--nx-radius); }
+.nx-router-fields { display: grid; gap: 16px; }
+.nx-field-label { display: flex; justify-content: space-between; gap: 8px; }
+.nx-field-label > span { color: var(--nx-muted); font-size: 9px; }
+.nx-secret-input { position: relative; display: flex; align-items: center; }
 .nx-secret-input > .material-symbols-outlined { position: absolute; left: 12px; color: var(--nx-muted); font-size: 17px; }
+.nx-secret-input input { width: 100%; height: 43px; padding: 0 90px 0 39px; background: #0d1524; border: 1px solid var(--nx-line); border-radius: 9px; }
+.nx-secret-input button { position: absolute; right: 5px; display: flex; align-items: center; gap: 4px; padding: 7px; color: var(--nx-text-2); background: var(--nx-surface-2); border-radius: 6px; font-size: 9px; }
 .nx-secret-input button .material-symbols-outlined { font-size: 14px; }
+.nx-fallback { display: flex; align-items: center; justify-content: space-between; padding: 11px; background: var(--nx-surface-2); border: 1px solid var(--nx-line); border-radius: 9px; }
+.nx-fallback > div { display: grid; }
+.nx-fallback strong { font-size: 11px; }
+.nx-fallback div span { color: var(--nx-muted); font-size: 9px; }
+.nx-fallback label > span { display: block; width: 34px; height: 19px; padding: 3px; background: var(--nx-accent); border-radius: 20px; }
+.nx-fallback label > span::after { content: ""; display: block; width: 13px; height: 13px; margin-left: 15px; background: #140d26; border-radius: 50%; }
+.nx-range-field { padding: 12px; background: var(--nx-surface-2); border: 1px solid var(--nx-line); border-radius: 9px; }
+.nx-range-field > div { display: flex; justify-content: space-between; color: var(--nx-text-2); font-size: 10px; }
+.nx-range-field output { color: var(--nx-accent); }
+.nx-range-field input { width: 100%; margin: 14px 0 8px; accent-color: var(--nx-accent); }
+.nx-range-field p { margin: 8px 0 0; color: var(--nx-muted); font-size: 8px; }
 .nx-router > .nx-button-row { justify-content: flex-end; margin-top: 18px; }
+.nx-playground { display: flex; flex-direction: column; min-height: 500px; }
+.nx-playground > header { display: flex; justify-content: space-between; }
+.nx-playground h2 { margin: 0; font-size: 19px; }
+.nx-playground-model { display: flex; align-items: center; gap: 7px; margin: 14px 0 10px; padding: 9px; color: var(--nx-accent); background: var(--nx-accent-soft); border-radius: 8px; font-size: 10px; }
+.nx-playground-prompts { display: flex; gap: 5px; overflow-x: auto; }
+.quick-test-btn { flex: none; padding: 6px 8px; color: var(--nx-text-2); background: var(--nx-surface-2); border: 1px solid var(--nx-line); border-radius: 6px; font-size: 9px; }
+.nx-playground-messages { flex: 1; min-height: 180px; margin: 12px 0; padding: 11px; overflow-y: auto; background: var(--nx-sidebar); border: 1px solid var(--nx-line); border-radius: 9px; }
+.nx-playground-composer { display: flex; align-items: flex-end; gap: 7px; }
+.nx-playground-composer textarea { flex: 1; min-width: 0; padding: 9px; resize: none; background: var(--nx-surface-2); border: 1px solid var(--nx-line); border-radius: 8px; font-size: 10px; }
+.nx-playground-composer button { display: grid; place-items: center; width: 37px; height: 37px; color: #140d26; background: var(--nx-accent); border-radius: 8px; }
+.nx-playground-note { margin: 7px 0 0; color: var(--nx-muted); font-size: 8px; text-align: center; }
+.nx-telemetry { margin-top: 18px; }
+.nx-telemetry > .nx-quota-track { height: 5px; background: var(--nx-surface-3); }
+.nx-settings-summary .nx-text-link { display: flex; margin-top: 12px; }
 .nx-settings-card { padding: 23px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: var(--nx-radius); }
 .nx-settings-card > header { display: flex; align-items: center; gap: 12px; }
 .nx-settings-card-icon { display: grid; place-items: center; width: 38px; height: 38px; color: var(--nx-accent); background: var(--nx-accent-soft); border-radius: 10px; }
@@ -650,7 +817,10 @@ a { text-decoration: none; }
 .nx-calendar-empty .material-symbols-outlined { color: var(--nx-accent); }
 #event-timeline > div { margin-bottom: 8px !important; background: var(--nx-surface-2) !important; border-color: var(--nx-line) !important; }
 .nx-schedule-source.is-active { color: #140d26; background: var(--nx-accent); }
+.nx-search-form { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 10px; margin-bottom: 20px; padding: 10px 10px 10px 15px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: 12px; }
 .nx-search-form > .material-symbols-outlined { color: var(--nx-muted); }
+.nx-search-form input { min-width: 0; height: 40px; background: transparent !important; border: 0 !important; font-size: 14px; }
+.nx-search-form input:focus { box-shadow: none; }
 .nova-search-empty .material-symbols-outlined, .nova-exams-empty .material-symbols-outlined { color: var(--nx-accent); font-size: 30px; }
 .nx-back-link .material-symbols-outlined { font-size: 16px; }
 /* Notas: resumen, chips y estados vacíos ------------------------------- */.nx-grade-kpis { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 11px; margin-bottom: 22px; }
@@ -670,32 +840,21 @@ a { text-decoration: none; }
 .nx-plan-lever.is-good > strong { color: #2dd4bf; }
 .nx-plan-lever.is-warn > strong { color: #fbbf24; }
 .nx-plan-lever.is-bad > strong { color: #f87171; }
-.nx-plan-task-name { color: var(--nx-text-2); font-size: 11px; }
-.nx-plan-task-meta { color: var(--nx-muted); font-size: 9px; white-space: nowrap; }
 .nx-plan-axis.is-good > strong { color: #2dd4bf; }
 .nx-plan-axis.is-bad > strong { color: #f87171; }
 /* Vistas académicas y gráficos ------------------------------------------- */.nx-academic-page { display: grid; gap: 20px; align-content: start; }
 .nx-academic-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; }
 .nx-academic-panel { padding: 20px; }
-.nx-academic-card { display: grid; gap: 14px; align-content: start; }
-.nx-academic-grid { display: grid; gap: 16px; }
 .nx-academic-empty { display: grid; justify-items: center; gap: 10px; padding: 34px 22px; text-align: center; }
 .nx-academic-empty > .material-symbols-outlined { color: var(--nx-muted); font-size: 30px; }
 .nx-academic-empty p { margin: 0; color: var(--nx-muted); font-size: 12px; line-height: 1.6; }
 .nx-academic-empty strong { color: var(--nx-text); font-size: 13px; }
 .nx-academic-muted { margin: 0; color: var(--nx-muted); font-size: 11px; }
-.nx-perfil-grid { grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); }
-/* Mensajes */.nx-mensajes-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.nx-mensaje { display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; background: var(--nx-surface-2); border: 1px solid var(--nx-line); border-radius: 9px; }
-.nx-mensaje.is-unread { border-color: rgba(167,139,250,.35); background: rgba(167,139,250,.06); }
-.nx-mensaje > div { flex: 1; min-width: 0; }
-.nx-mensaje strong { display: block; color: var(--nx-text); font-size: 11px; line-height: 1.45; }
-.nx-mensaje-clip { color: var(--nx-muted); font-size: 15px; }
 /* Gráficos ------------------------------------------------------------ */.nx-chart-panel { display: grid; gap: 16px; }
 .nx-chart-donut { position: relative; display: grid; justify-items: center; gap: 8px; }
 .nx-chart-donut svg { width: 132px; height: 132px; transform: rotate(-90deg); }
 .nx-chart-donut-track { fill: none; stroke: var(--nx-surface-3); stroke-width: 10; }
-.nx-chart-donut-value { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray .3s ease; }
+.nx-chart-donut-value { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray .3s ease; filter: drop-shadow(0 2px 6px rgba(var(--nx-accent-rgb, 167,139,250), .28)); }
 .nx-chart-donut-center { position: absolute; top: 30px; display: grid; justify-items: center; gap: 1px; pointer-events: none; }
 .nx-chart-donut-center strong { font: 600 26px "Space Grotesk",sans-serif; }
 .nx-chart-donut-center span { color: var(--nx-muted); font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
@@ -704,9 +863,9 @@ a { text-decoration: none; }
 .nx-chart-bars ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .nx-chart-bar-row { display: grid; grid-template-columns: 96px minmax(0,1fr) 96px; align-items: center; gap: 10px; }
 .nx-chart-bar-label { color: var(--nx-text-2); font-size: 10px; font-weight: 600; text-align: right; text-transform: capitalize; }
-.nx-chart-bar-track { position: relative; height: 8px; overflow: hidden; background: var(--nx-surface-3); border-radius: 999px; }
+.nx-chart-bar-track { position: relative; height: 9px; overflow: hidden; background: var(--nx-surface-3); border-radius: 999px; box-shadow: inset 0 1px 2px rgba(0,0,0,.16); }
 .nx-chart-bar-track > i { position: absolute; inset: 0 auto 0 0; display: block; border-radius: inherit; transition: width .3s ease; }
-.nx-chart-bar-fill { background: var(--nx-accent); }
+.nx-chart-bar-fill { background: linear-gradient(90deg, var(--nx-accent-strong), var(--nx-accent) 60%, var(--nx-blue)); box-shadow: 0 0 12px rgba(var(--nx-accent-rgb, 167,139,250), .32); }
 .nx-chart-bar-value { color: var(--nx-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .nx-chart-note { margin: 12px 0 0; color: var(--nx-muted); font-size: 10px; line-height: 1.55; }
 .nx-chart-stack { display: grid; gap: 12px; }
@@ -732,6 +891,7 @@ a { text-decoration: none; }
 .nx-modo-note { color: var(--nx-muted); font-size: 10px; }
 .nx-admin-metrics article > .material-symbols-outlined { color: var(--nx-accent); font-size: 20px; }
 .nx-admin-services > article > .material-symbols-outlined { color: var(--nx-accent); }
+.nx-admin-services > .nx-text-link { margin-top: 15px; }
 /* Fragmentos generados por Rust: mismos componentes nuevos, IDs y datos intactos. */.nova-page:not(.nx-page):not(.nx-chat) { width: min(100%,1500px); margin: 0 auto; padding: 38px 38px 64px; }
 .nova-panel-caption > .material-symbols-outlined { color: var(--nx-muted); font-size: 18px; }
 .nova-button .material-symbols-outlined { font-size: 16px; }
@@ -767,6 +927,10 @@ a { text-decoration: none; }
 .topbar-user-copy, .topbar-user-chevron, .topbar-create-chevron { display: none !important; }
 .nx-create-button { width: 38px; padding: 0; justify-content: center; }
 .nx-create-button .topbar-create-label { display: none; }
+.nx-material-layout, .nx-mcp-layout, .nx-settings-layout, .nx-calendar-layout, .nx-profile-layout, .nx-admin-layout { grid-template-columns: 1fr; }
+.nx-service-grid { grid-template-columns: 1fr; }
+.nx-service-card > p { min-height: 0; }
+.nx-settings-summary dl, .nx-settings-summary .nx-text-link { grid-column: 1/-1; }
 }
 @media (max-width: 620px) {
 body { font-size: 14px; }
@@ -787,11 +951,14 @@ body { font-size: 14px; }
 .nx-panel-head { align-items: flex-start; }
 .nx-panel-head h2 { font-size: 17px; }
 .nx-table th:nth-child(n+3), .nx-table td:nth-child(n+3) { display: none; }
+.nx-task-form, .nx-form-grid { grid-template-columns: 1fr; }
 .nx-conversation-actions .nx-button span:not(.material-symbols-outlined) { display: none; }
 .nx-conversation-actions .nx-button { width: 36px; padding: 0; }
 .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-settings-card, .nx-collection, .nx-month-panel, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-daily-panel { padding: 17px; }
+.nx-mcp-metrics { width: 100%; justify-content: space-between; gap: 8px; }
 .nx-subject-grid, .nx-life-grid, .nx-planner-bottom { grid-template-columns: 1fr; }
 .nx-subject-card { min-height: 225px; }
+.nx-search-form { grid-template-columns: 22px minmax(0,1fr); }
 .nx-search-form .nx-button { grid-column: 1/-1; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -951,7 +1118,7 @@ body::before {
     radial-gradient(closest-side at 62% 62%, rgba(103,232,249,.38), transparent 70%),
     radial-gradient(closest-side at 30% 82%, rgba(236,72,153,.30), transparent 72%);
   filter: blur(26px);
-  animation: nx-aurora 26s ease-in-out infinite alternate;
+  animation: none;
 }
 @keyframes nx-aurora {
 from { transform: translate3d(0, 0, 0) scale(1); }
@@ -970,15 +1137,13 @@ body::after { animation: none; }
   background:
     linear-gradient(150deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 18%, transparent 46%),
     radial-gradient(130% 90% at 0% 0%, rgba(139,92,246,.16), transparent 62%),
-    rgba(14,21,38,.30);
+    rgba(12,18,34,.90);
   border: 1px solid rgba(255,255,255,.20);
   border-radius: 20px;
   box-shadow:
-    0 24px 70px rgba(0,0,0,.42),
+    0 18px 48px rgba(0,0,0,.34),
     inset 0 1px 0 rgba(255,255,255,.30),
     inset 0 -1px 0 rgba(255,255,255,.05);
-  backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
-  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
 }
 .nx-sidebar::before { content: ""; position: absolute; top: 0; right: 28px; left: 28px; height: 1px; background: linear-gradient(90deg, transparent, rgba(167,139,250,.7), rgba(103,232,249,.35), transparent); }
 .nx-brand-mark { color: #fff; background: var(--nx-gradient); border-radius: 12px; box-shadow: 0 8px 24px rgba(139,92,246,.28); }
@@ -1015,9 +1180,9 @@ body::after { animation: none; }
 .nx-create-button:hover { filter: brightness(1.08); box-shadow: 0 9px 25px rgba(139,92,246,.3); }
 #topProfile { background: rgba(255,255,255,.025); border: 1px solid rgba(148,163,184,.08) !important; border-radius: 11px; }
 .nx-topbar {
-  background: rgba(12,18,32,.62);
-  backdrop-filter: blur(30px) saturate(160%);
-  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  background: rgba(12,18,32,.94);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
 }
 /* Cabeceras y superficies de producto */.nx-page { max-width: 1540px; }
 .nx-page-header, .nx-dashboard-hero, .agenda-header {
@@ -1043,6 +1208,7 @@ body::after { animation: none; }
 .nx-button-primary, .nx-form-actions button[type="submit"] { color: #fff; background: var(--nx-gradient); border: 1px solid rgba(196,181,253,.26); box-shadow: 0 7px 20px rgba(139,92,246,.16); }
 .nx-button-primary:hover, .nx-form-actions button[type="submit"]:hover { filter: brightness(1.08); box-shadow: 0 9px 25px rgba(139,92,246,.25); }
 .nx-button-secondary { background: #141f33; border-color: #34425f; }
+.nx-text-link { color: #a5f3fc; }
 .nx-mobile-brand > span { color: #fff; background: var(--nx-gradient); }
 .nx-subject-card { background: var(--nx-panel-gradient); border-color: rgba(148,163,184,.13); border-radius: 18px; box-shadow: 0 14px 34px rgba(1,4,12,.15); }
 @media (max-width: 1099px) {
@@ -1290,6 +1456,12 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
   }
   .nx-home .nx-chart-card-gauge .nx-gauge-facts b { font-size: 22px; }
 }
+@keyframes nx-sys-pulse {
+0% { box-shadow: 0 0 0 0 rgba(25, 154, 114, .5); }
+70% { box-shadow: 0 0 0 7px rgba(25, 154, 114, 0); }
+100% { box-shadow: 0 0 0 0 rgba(25, 154, 114, 0); }
+}
+.nx-sys-meter-head .material-symbols-outlined { color: var(--nx-accent); font-size: 14px; }
 .nx-conn-state .nx-status-dot { width: 6px; height: 6px; margin-right: 2px; }
 .nx-status-dot.is-soft { background: var(--nx-orange); box-shadow: 0 0 0 3px rgba(255,189,122,.15); }
 .nx-conn footer a .material-symbols-outlined { font-size: 13px; }
@@ -1362,6 +1534,7 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
 .nx-page.nx-calendar-page { padding: 14px 12px 40px; }
 }
 .nova-google .material-symbols-outlined { font-size: 18px; }
+.nx-search-results .nx-text-link { font-size: 13px; font-weight: 650; }
 .nx-cal-week-col.is-today {
   background: var(--nx-accent-soft);
   outline: 1px solid var(--nx-accent);
@@ -1627,6 +1800,77 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
   background: var(--nx-accent-soft);
 }
 .nx-inbox-open .material-symbols-outlined { font-size: 16px; }
+/* =====================================================================
+ *  Inicio V35 · lienzo airoso, tarjetas grandes y monitor oscuro
+ *  Capa final: gana a la base densa sin tocar sus reglas.
+ * ===================================================================== */.nx-page.nx-home {
+  max-width: 1560px;
+  padding: 34px 34px 72px;
+  font-size: 14px;
+}
+.nx-home .nx-home-button.primary { box-shadow: 0 12px 26px rgba(var(--nx-accent-rgb, 167,139,250), .28); }
+.nx-home .nx-kpi-ico .material-symbols-outlined { font-size: 19px; }
+.nx-home .nx-kpis-sub .nx-kpi-ico .material-symbols-outlined { font-size: 17px; }
+.nx-home .nx-hero-side .nx-system .nx-eyebrow { color: #9aa6e8; }
+.nx-home .nx-hero-side .nx-sys-meter-head .material-symbols-outlined { color: #9aa8ff; }
+@media (max-width: 820px) {
+#contenido:has(.nx-page.nx-home) { padding-top: 16px !important; }
+.nx-page.nx-home { padding: 24px 18px 56px; }
+}
+/* Barra superior clara en Aurora, como el lienzo de V35. */html[data-theme="aurora"] .nx-topbar {
+  background: rgba(255, 255, 255, .96);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  border-color: rgba(109, 90, 230, .14);
+  box-shadow: 0 16px 42px rgba(60, 42, 130, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+html[data-theme="aurora"] .nx-topbar-context { color: var(--nx-muted); }
+html[data-theme="aurora"] .nx-topbar-context strong { color: var(--nx-text); }
+html[data-theme="aurora"] .nx-global-search { background: #fff; border-color: rgba(109, 90, 230, .16); }
+html[data-theme="aurora"] .nx-global-search input { color: var(--nx-text); }
+html[data-theme="aurora"] .nx-global-search kbd { background: #f2effb; border-color: rgba(109, 90, 230, .16); }
+html[data-theme="aurora"] .nx-icon-button { background: rgba(255, 255, 255, .7); border-color: rgba(109, 90, 230, .14); }
+html[data-theme="aurora"] #topProfile { background: rgba(255, 255, 255, .7); border-color: rgba(109, 90, 230, .14) !important; }
+/* Refinamiento V35: lienzo limpio, buscador claro y monitor equilibrado. */html[data-theme="aurora"] body { background: #f8f6ff; }
+html[data-theme="aurora"] body::before {
+  background:
+    radial-gradient(920px 520px at 82% -14%, rgba(109, 90, 230, .085), transparent 72%),
+    radial-gradient(680px 420px at 2% 0%, rgba(139, 123, 240, .045), transparent 72%);
+}
+html[data-theme="aurora"] .nx-global-search input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { background: transparent; }
+html[data-theme="aurora"] .nx-global-search .topbar-search-icon { color: var(--nx-muted); }
+/* Menos aire muerto entre la barra superior y el saludo. */main.app-main:has(.nx-page.nx-home) { padding-top: 22px; }
+.nx-page.nx-home { padding-top: 26px; }
+/* El aviso de caché también en lavanda para no romper la paleta. */html[data-theme="aurora"] .nx-home .nx-sync-banner {
+  margin-bottom: 16px;
+  color: #4b3f78;
+  background: rgba(109, 90, 230, .06);
+  border-color: rgba(109, 90, 230, .18);
+}
+html[data-theme="aurora"] .nx-home .nx-sync-banner .material-symbols-outlined,
+html[data-theme="aurora"] .nx-home .nx-sync-banner a { color: var(--nx-accent); }
+/* Botón global para volver una pantalla atrás. */.nx-topbar-back { margin-right: 12px; }
+.nx-topbar-back .material-symbols-outlined { font-size: 20px; }
+@media (max-width: 900px) {
+.nx-topbar-back { margin-right: 8px; }
+}
+.nx-quota-foot .nx-text-link { white-space: nowrap; }
+.nx-code-model .material-symbols-outlined { color: var(--nx-accent); font-size: 18px; }
+.nx-alert .material-symbols-outlined { flex: none; color: var(--nx-accent); font-size: 18px; }
+.nx-alert-warn .material-symbols-outlined { color: #fbbf24; }
+.nx-alert-danger .material-symbols-outlined { color: #f87171; }
+.nx-alert-info .material-symbols-outlined { color: var(--nx-blue); }
+/* Grafo visible en Apuntes en ventanas estrechas (escritorio 880x513). */@media (max-width: 1320px) {
+  .nx-notes-page { height: auto; min-height: calc(100dvh - 72px); overflow: visible; }
+  .nx-notes-layout { grid-template-columns: 215px minmax(360px,1fr); grid-template-rows: auto minmax(520px,auto); height: auto; }
+  .nx-notes-library { grid-column: 1; grid-row: 2; }
+  .nx-writer { grid-column: 2; grid-row: 2; }
+  .nx-knowledge { display: flex; grid-column: 1/-1; grid-row: 1; padding: 12px 13px; border-left: 0; border-bottom: 1px solid var(--nx-line); }
+  .nx-knowledge > header { margin-bottom: 6px; }
+  .nx-graph { margin-top: 6px; }
+  .nx-graph iframe { height: 150px; }
+  .nx-knowledge .nx-outlinks, .nx-knowledge .nx-note-export, .nx-knowledge .nx-graph-stats { display: none; }
+}
 /* Nébula — la estética violeta original, conservada como opción. */html[data-theme="nebula"] {
   --nx-bg: #14101c;
   --nx-bg-deep: #110d18;
@@ -1857,6 +2101,8 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
 html[data-theme="nebula"] {
   --nx-glass-rail: color-mix(in srgb, var(--nx-sidebar) 46%, transparent);
   --nx-glass-tint: rgba(196, 181, 253, .07);
+  --nx-glass-card: var(--nx-surface);
+  --nx-glass-shadow: 0 14px 30px rgba(0, 0, 0, .22);
 }
 /* Nébula conserva su tinte violeta, pero entra en el mismo material. */html[data-theme="nebula"] :is(.nx-panel, .nx-collection, .nx-settings-card, .nx-settings-summary, .nx-subject-card, .nx-daily-panel, .nx-card, .nx-kpi, .nx-week-strip, .nx-vault, .nx-create-menu, .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-month-panel, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-subject-summary, .nx-profile-hero, .nx-backup-status, .nx-page-status, .nx-version-badge) {
   background:
@@ -1865,8 +2111,6 @@ html[data-theme="nebula"] {
     var(--nx-glass-card);
   border-color: var(--nx-glass-border);
   box-shadow: var(--nx-glass-shadow), inset 0 1px 0 var(--nx-glass-edge);
-  backdrop-filter: blur(var(--nx-glass-blur)) saturate(var(--nx-glass-sat));
-  -webkit-backdrop-filter: blur(var(--nx-glass-blur)) saturate(var(--nx-glass-sat));
 }
 html[data-theme="nebula"] :is(.nx-dashboard-hero, .nx-page-header, .agenda-header) {
   background:
@@ -1875,8 +2119,6 @@ html[data-theme="nebula"] :is(.nx-dashboard-hero, .nx-page-header, .agenda-heade
     var(--nx-glass-card);
   border: 1px solid var(--nx-glass-border);
   box-shadow: var(--nx-glass-shadow), inset 0 1px 0 var(--nx-glass-edge);
-  backdrop-filter: blur(30px) saturate(var(--nx-glass-sat));
-  -webkit-backdrop-filter: blur(30px) saturate(var(--nx-glass-sat));
 }
 /* Superficies del navegador: foco y selección con el acento del tema. */html[data-theme] :focus-visible {
   outline: 2px solid color-mix(in srgb, var(--nx-accent) 80%, transparent);

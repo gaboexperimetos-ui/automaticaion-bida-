@@ -16,6 +16,7 @@ const json = @import("jsonutil.zig");
 const security = @import("security.zig");
 const mcp_client = @import("mcp_client.zig");
 const charts = @import("charts.zig");
+const system_metrics = @import("system_metrics.zig");
 
 pub const Evento = struct { fecha: []const u8, titulo: []const u8, tipo: []const u8 };
 pub const Tarea = struct { titulo: []const u8, vencimiento: []const u8, materia: []const u8 = "" };
@@ -52,6 +53,32 @@ pub const SubjectGrade = struct {
 pub const Clase = struct { dia: []const u8, etiqueta: []const u8 };
 
 /// Todo lo que el inicio y el calendario necesitan, ya leído.
+/// Una sesión reciente de OpenCode, leída de su propia base (solo lectura).
+pub const Session = struct {
+    title: []const u8 = "",
+    directory: []const u8 = "",
+    model: []const u8 = "",
+    cost: f64 = 0,
+    tokens: i64 = 0,
+    updated_ms: i64 = 0,
+};
+
+/// Resumen del uso de OpenCode en los últimos N días, leído de su base.
+pub const CodeStats = struct {
+    available: bool = false,
+    days: u32 = 30,
+    sessions: u32 = 0,
+    prompts: u32 = 0,
+    tokens: i64 = 0,
+    cost: f64 = 0,
+    tool_calls: i64 = 0,
+    tool_failed: i64 = 0,
+    top_model: []const u8 = "",
+};
+
+/// Un proveedor de OpenCode, tal como está configurado (sin claves).
+pub const Provider = struct { id: []const u8, name: []const u8, base_url: []const u8, local: bool };
+
 pub const Datos = struct {
     connected: bool = false,
     timeout: bool = false,
@@ -92,6 +119,18 @@ pub const Datos = struct {
     vault_path: []const u8 = "",
     /// Estado del servicio local de OpenCode (una sola instancia).
     opencode: OpenCode = .{},
+    /// Uso real de la máquina que sirve el panel (CPU, RAM, GPU, disco).
+    system: system_metrics.Metrics = .{},
+    /// Gasto de IA acumulado en el mes en curso (tabla `usage_metrics`).
+    ai_spent_month: f64 = 0,
+    /// Sesiones recientes de OpenCode.
+    sessions: []Session = &.{},
+    /// Uso agregado de OpenCode (tokens, coste, herramientas).
+    code_stats: CodeStats = .{},
+    /// Proveedores configurados en OpenCode (sin secretos).
+    providers: []Provider = &.{},
+    /// Modelo por defecto de OpenCode (`model` en su config).
+    code_model: []const u8 = "",
 };
 
 /// Servicio de OpenCode que usa la terminal pequeña del panel.
@@ -447,12 +486,18 @@ fn kpi(allocator: std.mem.Allocator, value: []const u8, meta: []const u8) ![]con
 pub fn kpiClasses(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
     if (d.horario.len == 0) return kpi(allocator, "—", "sin horario");
     const nombre = todayWeekday();
+    const dias = [_][]const u8{ "lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo" };
     var hoy: usize = 0;
+    var semana = [_]u32{0} ** 7;
     for (d.horario) |c| {
         if (std.mem.eql(u8, c.dia, nombre)) hoy += 1;
+        for (dias, 0..) |dia, i| {
+            if (std.mem.eql(u8, c.dia, dia)) semana[i] += 1;
+        }
     }
-    if (hoy == 0) return kpi(allocator, "0", "hoy, sin clases");
-    return std.fmt.allocPrint(allocator, "<strong>{d}</strong><small>clases hoy</small>", .{hoy});
+    const spark = try charts.sparkline(allocator, &semana, "var(--nx-accent)");
+    if (hoy == 0) return std.fmt.allocPrint(allocator, "<strong>0</strong><small>hoy, sin clases</small>{s}", .{spark});
+    return std.fmt.allocPrint(allocator, "<strong>{d}</strong><small>clases hoy</small>{s}", .{ hoy, spark });
 }
 
 pub const TaskScope = enum { today, week };
@@ -494,13 +539,102 @@ pub fn kpiAvg(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
 }
 
 pub fn kpiNotes(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
-    if (d.notes_count) |n| return std.fmt.allocPrint(allocator, "<strong>{d}</strong><small>en el vault</small>", .{n});
+    const spark = try charts.sparkline(allocator, &d.notes_activity, "var(--nx-blue)");
+    if (d.notes_count) |n| return std.fmt.allocPrint(allocator, "<strong>{d}</strong><small>en el vault</small>{s}", .{ n, spark });
     return kpi(allocator, "—", "sin dato");
 }
 
 pub fn kpiConv(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
     if (d.conversations_count) |n| return std.fmt.allocPrint(allocator, "<strong>{d}</strong><small>hilos</small>", .{n});
     return kpi(allocator, "—", "sin dato");
+}
+
+fn pctOf(used: i64, total: i64) u8 {
+    if (total <= 0) return 0;
+    const p = @as(f64, @floatFromInt(used)) / @as(f64, @floatFromInt(total)) * 100.0;
+    return @intFromFloat(@round(@min(@max(p, 0.0), 100.0)));
+}
+
+pub fn formatUptime(allocator: std.mem.Allocator, secs: u64) ![]const u8 {
+    const days = secs / 86400;
+    const hours = (secs % 86400) / 3600;
+    const minutes = (secs % 3600) / 60;
+    if (days > 0) return std.fmt.allocPrint(allocator, "{d}d {d}h", .{ days, hours });
+    if (hours > 0) return std.fmt.allocPrint(allocator, "{d}h {d}m", .{ hours, minutes });
+    return std.fmt.allocPrint(allocator, "{d}m", .{minutes});
+}
+
+fn sysMeter(
+    allocator: std.mem.Allocator,
+    key: []const u8,
+    label: []const u8,
+    value: []const u8,
+    pct: u8,
+    meta: []const u8,
+    icon: []const u8,
+) ![]const u8 {
+    return std.fmt.allocPrint(
+        allocator,
+        "<div class=\"nx-sys-meter\" data-sys-meter=\"{s}\">" ++
+            "<div class=\"nx-sys-meter-head\"><span><span class=\"material-symbols-outlined\">{s}</span>{s}</span><b data-sys-value=\"{s}\">{s}</b></div>" ++
+            "<div class=\"nx-sys-track\"><i data-sys-bar=\"{s}\" style=\"width:{d}%\"></i></div>" ++
+            "<small data-sys-meta=\"{s}\">{s}</small></div>",
+        .{ key, icon, label, key, value, key, pct, key, meta },
+    );
+}
+
+/// Monitor del host que sirve NOVA. Todo sale de `/proc` y `nvidia-smi`; si
+/// una fuente no está, la celda lo dice en vez de mostrar un cero falso.
+pub fn systemMonitor(allocator: std.mem.Allocator, m: system_metrics.Metrics) ![]const u8 {
+    const ram_pct = pctOf(m.ram_mb_used, m.ram_mb_total);
+    const disk_used_mb = m.disk_mb_total -| m.disk_mb_free;
+    const disk_pct = pctOf(disk_used_mb, m.disk_mb_total);
+    const uptime = try formatUptime(allocator, m.uptime_secs);
+
+    const cpu_value = try std.fmt.allocPrint(allocator, "{d}%", .{m.cpu_pct});
+    const cpu_meta = try std.fmt.allocPrint(allocator, "{d} núcleos · carga {d:.2}", .{ m.cores, m.load1 });
+
+    const ram_value = try std.fmt.allocPrint(allocator, "{d:.1} GB", .{@as(f64, @floatFromInt(m.ram_mb_used)) / 1024.0});
+    const ram_meta = try std.fmt.allocPrint(allocator, "{d:.1} de {d:.1} GB · {d}%", .{
+        @as(f64, @floatFromInt(m.ram_mb_used)) / 1024.0,
+        @as(f64, @floatFromInt(m.ram_mb_total)) / 1024.0,
+        ram_pct,
+    });
+
+    var gpu_value: []const u8 = "—";
+    var gpu_meta: []const u8 = "nvidia-smi no disponible";
+    var gpu_pct: u8 = 0;
+    if (m.gpu.available) {
+        gpu_value = try std.fmt.allocPrint(allocator, "{d}%", .{m.gpu.util_pct});
+        gpu_meta = try std.fmt.allocPrint(allocator, "{d:.1} / {d:.1} GB VRAM · {d}°C", .{
+            @as(f64, @floatFromInt(m.gpu.mem_used_mb)) / 1024.0,
+            @as(f64, @floatFromInt(m.gpu.mem_total_mb)) / 1024.0,
+            m.gpu.temp_c,
+        });
+        gpu_pct = m.gpu.util_pct;
+    }
+
+    const disk_value = try std.fmt.allocPrint(allocator, "{d:.1} GB libres", .{@as(f64, @floatFromInt(m.disk_mb_free)) / 1024.0});
+    const disk_meta = try std.fmt.allocPrint(allocator, "{d}% usado de {d:.1} GB", .{
+        disk_pct,
+        @as(f64, @floatFromInt(m.disk_mb_total)) / 1024.0,
+    });
+
+    const cpu_html = try sysMeter(allocator, "cpu", "CPU", cpu_value, m.cpu_pct, cpu_meta, "memory");
+    const ram_html = try sysMeter(allocator, "ram", "Memoria", ram_value, ram_pct, ram_meta, "developer_board");
+    const gpu_html = try sysMeter(allocator, "gpu", "GPU", gpu_value, gpu_pct, gpu_meta, "videogame_asset");
+    const disk_html = try sysMeter(allocator, "disk", "Disco", disk_value, disk_pct, disk_meta, "hard_drive");
+
+    return std.fmt.allocPrint(
+        allocator,
+        "<section class=\"nx-card nx-system\" aria-labelledby=\"sys-title\" data-sys-root>" ++
+            "<header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">Esta máquina</p><h2 id=\"sys-title\">Monitor del sistema</h2></div>" ++
+            "<span class=\"nx-sys-live\"><span class=\"nx-sys-pulse\" aria-hidden=\"true\"></span>En vivo</span></header>" ++
+            "<div class=\"nx-sys-grid\">{s}{s}{s}{s}</div>" ++
+            "<footer class=\"nx-sys-foot\"><span>Encendida <b data-sys-value=\"uptime\">{s}</b></span>" ++
+            "<span>Carga <b data-sys-value=\"load\">{d:.2} · {d:.2} · {d:.2}</b></span></footer></section>",
+        .{ cpu_html, ram_html, gpu_html, disk_html, uptime, m.load1, m.load5, m.load15 },
+    );
 }
 
 pub fn trimester(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
@@ -834,49 +968,71 @@ pub fn chartNotes(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
         "Escribir una nota",
     );
 
-    const width: i32 = 360;
-    const height: i32 = 170;
-    const left: i32 = 18;
-    const bottom: i32 = 26;
-    const top: i32 = 18;
+    const width: i32 = 700;
+    const height: i32 = 200;
+    const left: i32 = 26;
+    const bottom: i32 = 30;
+    const top: i32 = 16;
     const plot_h = height - top - bottom;
     const plot_w = width - left - 16;
     const slot = @divTrunc(plot_w, 7);
-    const base = top + plot_h;
+    const base: f64 = @floatFromInt(top + plot_h);
     const fany = @as(f64, @floatFromInt(any));
 
-    var xs: [8]i32 = undefined;
-    var ys: [8]i32 = undefined;
-    var pts = std.ArrayList(u8).init(allocator);
-    var area = std.ArrayList(u8).init(allocator);
-    area.appendSlice(try std.fmt.allocPrint(allocator, "M {d} {d}", .{ left, base })) catch {};
+    var pts: [8]charts.Point = undefined;
     for (d.notes_activity, 0..) |value, i| {
-        const cx = left + slot * @as(i32, @intCast(i));
-        const h: i32 = @intFromFloat(@round(@as(f64, @floatFromInt(plot_h)) * (@as(f64, @floatFromInt(value)) / fany)));
-        const y = base - h;
-        xs[i] = cx;
-        ys[i] = y;
-        if (i > 0) pts.appendSlice(" ") catch {};
-        pts.appendSlice(try std.fmt.allocPrint(allocator, "{d},{d}", .{ cx, y })) catch {};
-        area.appendSlice(try std.fmt.allocPrint(allocator, " L {d} {d}", .{ cx, y })) catch {};
+        pts[i] = .{
+            .x = @floatFromInt(left + slot * @as(i32, @intCast(i))),
+            .y = base - @as(f64, @floatFromInt(plot_h)) * (@as(f64, @floatFromInt(value)) / fany),
+        };
     }
-    area.appendSlice(try std.fmt.allocPrint(allocator, " L {d} {d} Z", .{ xs[7], base })) catch {};
+    const curve = try charts.smoothCurve(allocator, &pts, base);
+
+    var grid = std.ArrayList(u8).init(allocator);
+    for ([_]f64{ 0.0, 0.5, 1.0 }) |frac| {
+        const y = @as(f64, @floatFromInt(top)) + @as(f64, @floatFromInt(plot_h)) * frac;
+        const val: i32 = @intFromFloat(@round(fany * (1.0 - frac)));
+        grid.appendSlice(try std.fmt.allocPrint(
+            allocator,
+            "<line x1=\"{d}\" y1=\"{d:.1}\" x2=\"{d}\" y2=\"{d:.1}\" stroke=\"var(--nx-line)\" stroke-width=\"1\" stroke-dasharray=\"2 5\"/>",
+            .{ left, y, width - 16, y },
+        )) catch {};
+        if (frac < 1.0) {
+            grid.appendSlice(try std.fmt.allocPrint(
+                allocator,
+                "<text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d:.1}\" text-anchor=\"end\">{d}</text>",
+                .{ left - 6, y + 3.0, val },
+            )) catch {};
+        }
+    }
 
     var dots = std.ArrayList(u8).init(allocator);
     for (d.notes_activity, 0..) |value, i| {
         const last = i == 7;
-        const r: i32 = if (last) 4 else 3;
+        const r: f64 = if (last) 4.2 else 2.6;
+        if (last) {
+            dots.appendSlice(try std.fmt.allocPrint(
+                allocator,
+                "<circle cx=\"{d:.1}\" cy=\"{d:.1}\" r=\"9\" fill=\"var(--nx-accent)\" fill-opacity=\".16\"/>",
+                .{ pts[i].x, pts[i].y },
+            )) catch {};
+        }
         dots.appendSlice(try std.fmt.allocPrint(
             allocator,
-            "<circle cx=\"{d}\" cy=\"{d}\" r=\"{d}\" fill=\"var(--nx-bg)\" stroke=\"var(--nx-blue)\" stroke-width=\"2\"><title>Semana {d}: {d} apuntes</title></circle>",
-            .{ xs[i], ys[i], r, i + 1, value },
+            "<circle class=\"nx-chart-dot\" cx=\"{d:.1}\" cy=\"{d:.1}\" r=\"{d:.1}\"><title>Semana {d}: {d} apuntes</title></circle>",
+            .{ pts[i].x, pts[i].y, r, i + 1, value },
         )) catch {};
     }
 
     return std.fmt.allocPrint(
         allocator,
-        "<svg class=\"nx-chart\" viewBox=\"0 0 {d} {d}\" role=\"img\" aria-label=\"Apuntes por semana\"><defs><linearGradient id=\"nx-g-notes\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#67e8f9\" stop-opacity=\".42\"/><stop offset=\"1\" stop-color=\"#67e8f9\" stop-opacity=\"0\"/></linearGradient></defs><line x1=\"{d}\" y1=\"{d}\" x2=\"{d}\" y2=\"{d}\" stroke=\"var(--nx-line)\" stroke-width=\"1\" stroke-dasharray=\"2 4\"/><path d=\"{s}\" fill=\"url(#nx-g-notes)\"/><polyline points=\"{s}\" fill=\"none\" stroke=\"var(--nx-blue)\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>{s}<text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d}\">hace 8 sem</text><text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d}\" text-anchor=\"end\">hoy</text></svg>",
-        .{ width, height, left, top, width - 16, top, area.items, pts.items, dots.items, left, base + 16, xs[7], base + 16 },
+        "<svg class=\"nx-chart nx-chart-area\" viewBox=\"0 0 {d} {d}\" role=\"img\" aria-label=\"Apuntes por semana\">" ++
+            "<defs><linearGradient id=\"nx-g-notes\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--nx-accent)\" stop-opacity=\".40\"/><stop offset=\".55\" stop-color=\"var(--nx-blue)\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"var(--nx-blue)\" stop-opacity=\"0\"/></linearGradient>" ++
+            "<linearGradient id=\"nx-g-notes-line\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"var(--nx-accent)\"/><stop offset=\"1\" stop-color=\"var(--nx-blue)\"/></linearGradient>" ++
+            "<filter id=\"nx-notes-glow\" x=\"-10%\" y=\"-30%\" width=\"120%\" height=\"160%\"><feGaussianBlur stdDeviation=\"2.6\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs>" ++
+            "{s}<path d=\"{s}\" fill=\"url(#nx-g-notes)\"/><path class=\"nx-chart-area-line\" d=\"{s}\" fill=\"none\" stroke=\"url(#nx-g-notes-line)\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" filter=\"url(#nx-notes-glow)\"/>{s}" ++
+            "<text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d}\">hace 8 sem</text><text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d}\" text-anchor=\"end\">hoy</text></svg>",
+        .{ width, height, grid.items, curve.area, curve.line, dots.items, left, top + plot_h + 18, width - 16, top + plot_h + 18 },
     );
 }
 
@@ -1093,7 +1249,7 @@ pub fn chartLoad14(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
     }
     return std.fmt.allocPrint(
         allocator,
-        "<svg class=\"nx-chart\" viewBox=\"0 0 {d} {d}\" role=\"img\" aria-label=\"Entregas y eventos en los proximos 14 dias\">{s}<text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d}\">hoy</text></svg>",
+        "<svg class=\"nx-chart\" viewBox=\"0 0 {d} {d}\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"Entregas y eventos en los proximos 14 dias\">{s}<text class=\"nx-chart-axis\" x=\"{d}\" y=\"{d}\">hoy</text></svg>",
         .{ width, height, out.items, left, top + plot_h + 24 },
     );
 }
@@ -1263,10 +1419,31 @@ pub fn chartAxesRadar(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
             .{ x, y, axis_cats[ci].color, axis_cats[ci].label, avg, cal[ci], lx, ly, anchor, axis_cats[ci].label, lx, ly + 10.0, anchor, avg },
         )) catch {};
     }
+    // Desglose bajo el radar: promedio, cantidad de notas y peso de cada tipo.
+    // Así la tarjeta no depende solo de cuatro vértices para comunicar datos.
+    var legend = std.ArrayList(u8).init(allocator);
+    legend.appendSlice("<ul class=\"nx-radar-legend\">") catch {};
+    for (0..n) |k| {
+        const ci = present[k];
+        const avg = suma[ci] / @as(f64, @floatFromInt(cal[ci]));
+        const weight_pct: f64 = switch (ci) {
+            0 => weight_tareas * 100.0,
+            1 => weight_trabajos * 100.0,
+            2 => weight_evaluaciones * 100.0,
+            else => weight_examen * 100.0,
+        };
+        legend.appendSlice(try std.fmt.allocPrint(
+            allocator,
+            "<li><span class=\"nx-radar-dot\" style=\"background:{s}\"></span><span class=\"nx-radar-name\">{s}</span><span class=\"nx-radar-avg\">{d:.1}</span><span class=\"nx-radar-count\">{d} calificadas</span><span class=\"nx-radar-weight\">{d:.0}% peso</span></li>",
+            .{ axis_cats[ci].color, axis_cats[ci].label, avg, cal[ci], weight_pct },
+        )) catch {};
+    }
+    legend.appendSlice("</ul>") catch {};
+
     return std.fmt.allocPrint(
         allocator,
-        "<svg class=\"nx-chart\" viewBox=\"0 0 340 190\" role=\"img\" aria-label=\"Perfil por tipo de evaluacion\"><defs><linearGradient id=\"nx-radar-fill\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8b5cf6\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#67e8f9\" stop-opacity=\".26\"/></linearGradient></defs>{s}</svg>",
-        .{out.items},
+        "<div class=\"nx-radar-wrap\"><svg class=\"nx-chart\" viewBox=\"0 0 340 190\" role=\"img\" aria-label=\"Perfil por tipo de evaluacion\"><defs><linearGradient id=\"nx-radar-fill\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8b5cf6\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#67e8f9\" stop-opacity=\".26\"/></linearGradient></defs>{s}</svg>{s}</div>",
+        .{ out.items, legend.items },
     );
 }
 
@@ -2076,6 +2253,383 @@ pub fn opencodeCard(allocator: std.mem.Allocator, info: OpenCode) ![]const u8 {
         "<section class=\"nx-card nx-oc\" aria-labelledby=\"oc-title\"><header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">Terminal</p><h2 id=\"oc-title\">OpenCode</h2></div><span class=\"nx-oc-state\"><i class=\"nx-status-dot {s}\" aria-hidden=\"true\"></i>{s}</span></header><div class=\"nx-oc-screen\"><div class=\"nx-oc-bar\"><i></i><i></i><i></i><span>opencode</span></div><pre class=\"nx-oc-log\"><span class=\"nx-oc-prompt\">$</span> opencode --version\n{s}\n<span class=\"nx-oc-prompt\">$</span> opencode serve\n{s}</pre></div><a class=\"nx-oc-open\" href=\"/dashboard/opencode/abrir\">Abrir OpenCode<span class=\"material-symbols-outlined\">arrow_forward</span></a><p class=\"nx-oc-hint\">{s}</p></section>",
         .{ state_class, state_text, version, if (info.running) try std.fmt.allocPrint(allocator, "escuchando en 127.0.0.1:{s}", .{port}) else "servicio detenido", hint },
     );
+}
+
+/// Lee las sesiones recientes directamente de la base de OpenCode, en solo
+/// lectura. Si la base no existe o está bloqueada, devuelve una lista vacía
+/// y la tarjeta lo dice en vez de inventar sesiones.
+pub fn opencodeSessions(allocator: std.mem.Allocator, limit: usize) []Session {
+    const home = std.process.getEnvVarOwned(allocator, "HOME") catch return &.{};
+    const path = std.fmt.allocPrint(allocator, "{s}/.local/share/opencode/opencode.db", .{home}) catch return &.{};
+    var db = sqlite.Db.openReadOnly(allocator, path) catch return &.{};
+    defer db.close();
+    var stmt = db.prepare(
+        "SELECT title, directory, model, cost, tokens_input + tokens_output + tokens_reasoning, time_updated " ++
+            "FROM session_v2 WHERE parent_id IS NULL AND time_archived IS NULL " ++
+            "ORDER BY time_updated DESC LIMIT ?1",
+    ) catch return &.{};
+    defer stmt.deinit();
+    stmt.bindInt(1, @intCast(limit)) catch return &.{};
+
+    var list = std.ArrayList(Session).init(allocator);
+    while (stmt.next() catch false) {
+        const raw_model = stmt.text(2);
+        var model: []const u8 = "";
+        if (json.parse(allocator, raw_model)) |value| {
+            if (json.getString(value, "id")) |id| model = id;
+        } else |_| {}
+        list.append(.{
+            .title = allocator.dupe(u8, stmt.text(0)) catch "",
+            .directory = allocator.dupe(u8, stmt.text(1)) catch "",
+            .model = allocator.dupe(u8, model) catch "",
+            .cost = stmt.float64(3),
+            .tokens = stmt.int64(4),
+            .updated_ms = stmt.int64(5),
+        }) catch break;
+    }
+    return list.toOwnedSlice() catch &.{};
+}
+
+/// Uso agregado de OpenCode en los últimos `days` días. Sale de la misma
+/// base que las sesiones (solo lectura); si no está, `available=false`.
+pub fn codeStats(allocator: std.mem.Allocator, days: u32) CodeStats {
+    const home = std.process.getEnvVarOwned(allocator, "HOME") catch return .{};
+    const path = std.fmt.allocPrint(allocator, "{s}/.local/share/opencode/opencode.db", .{home}) catch return .{};
+    var db = sqlite.Db.openReadOnly(allocator, path) catch return .{};
+    defer db.close();
+    const now_ms = std.time.milliTimestamp();
+    const cutoff = now_ms - @as(i64, days) * 86_400_000;
+    var out = CodeStats{ .available = true, .days = days };
+    var stmt = db.prepare(
+        "SELECT COUNT(*), COALESCE(SUM(tokens_input + tokens_output + tokens_reasoning),0), COALESCE(SUM(cost),0) " ++
+            "FROM session_v2 WHERE time_updated >= ?1",
+    ) catch return out;
+    defer stmt.deinit();
+    stmt.bindInt(1, cutoff) catch return out;
+    if (stmt.next() catch false) {
+        out.sessions = @intCast(@max(stmt.int64(0), 0));
+        out.tokens = stmt.int64(1);
+        out.cost = stmt.float64(2);
+    }
+    // Prompts y herramientas salen de los mensajes/partes de esas sesiones.
+    var stmt2 = db.prepare(
+        "SELECT COUNT(*) FROM session_message WHERE time_created >= ?1 AND type='user'",
+    ) catch return out;
+    defer stmt2.deinit();
+    stmt2.bindInt(1, cutoff) catch return out;
+    if (stmt2.next() catch false) out.prompts = @intCast(@max(stmt2.int64(0), 0));
+
+    var stmt3 = db.prepare(
+        "SELECT COALESCE(SUM(CASE WHEN json_extract(data,'$.type')='tool' THEN 1 ELSE 0 END),0) " ++
+            "FROM session_part WHERE time_created >= ?1",
+    ) catch return out;
+    defer stmt3.deinit();
+    stmt3.bindInt(1, cutoff) catch return out;
+    if (stmt3.next() catch false) out.tool_calls = stmt3.int64(0);
+
+    // Modelo más usado en el periodo (por número de sesiones).
+    var stmt4 = db.prepare(
+        "SELECT model FROM session_v2 WHERE time_updated >= ?1 AND model IS NOT NULL " ++
+            "GROUP BY model ORDER BY COUNT(*) DESC LIMIT 1",
+    ) catch return out;
+    defer stmt4.deinit();
+    stmt4.bindInt(1, cutoff) catch return out;
+    if (stmt4.next() catch false) {
+        const raw = stmt4.text(0);
+        if (json.parse(allocator, raw)) |v| {
+            if (json.getString(v, "id")) |id| out.top_model = allocator.dupe(u8, id) catch "";
+        } else |_| {}
+    }
+    return out;
+}
+
+/// Lee proveedores y modelo por defecto de `~/.config/opencode/opencode.json`.
+/// Solo devuelve id, nombre y si es local; nunca claves.
+pub fn codeProviders(allocator: std.mem.Allocator) []Provider {
+    const home = std.process.getEnvVarOwned(allocator, "HOME") catch return &.{};
+    const path = std.fmt.allocPrint(allocator, "{s}/.config/opencode/opencode.json", .{home}) catch return &.{};
+    const data = std.fs.cwd().readFileAlloc(allocator, path, 4 * 1024 * 1024) catch return &.{};
+    const root = json.parse(allocator, data) catch return &.{};
+    var list = std.ArrayList(Provider).init(allocator);
+    if (json.get(root, "providers") != null) {
+        if (std.json.parseFromSlice(std.json.Value, allocator, data, .{}) catch null) |parsed| {
+            defer parsed.deinit();
+            if (parsed.value == .object) {
+                if (parsed.value.object.get("providers")) |prov| {
+                    if (prov == .object) {
+                        var it = prov.object.iterator();
+                        while (it.next()) |entry| {
+                            const id = entry.key_ptr.*;
+                            const value = entry.value_ptr.*;
+                            var name: []const u8 = id;
+                            var base_url: []const u8 = "";
+                            if (value == .object) {
+                                if (value.object.get("name")) |n| {
+                                    if (n == .string) name = n.string;
+                                }
+                                if (value.object.get("settings")) |s| {
+                                    if (s == .object) {
+                                        if (s.object.get("baseURL")) |b| {
+                                            if (b == .string) base_url = b.string;
+                                        }
+                                    }
+                                }
+                            }
+                            const local = std.mem.startsWith(u8, base_url, "http://127.0.0.1") or
+                                std.mem.startsWith(u8, base_url, "http://localhost");
+                            list.append(.{
+                                .id = allocator.dupe(u8, id) catch "",
+                                .name = allocator.dupe(u8, name) catch "",
+                                .base_url = allocator.dupe(u8, base_url) catch "",
+                                .local = local,
+                            }) catch break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return list.toOwnedSlice() catch &.{};
+}
+
+/// Modelo por defecto de OpenCode (`model` en su config), o "".
+pub fn codeDefaultModel(allocator: std.mem.Allocator) []const u8 {
+    const home = std.process.getEnvVarOwned(allocator, "HOME") catch return "";
+    const path = std.fmt.allocPrint(allocator, "{s}/.config/opencode/opencode.json", .{home}) catch return "";
+    const data = std.fs.cwd().readFileAlloc(allocator, path, 4 * 1024 * 1024) catch return "";
+    const root = json.parse(allocator, data) catch return "";
+    return json.getString(root, "model") orelse "";
+}
+
+/// Tarjeta de OpenCode: proveedores (incluida tu API free local), modelo por
+/// defecto y uso real de los últimos 30 días. No muestra claves.
+pub fn codeCard(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
+    const s = d.code_stats;
+    if (!s.available) {
+        return allocator.dupe(
+            u8,
+            "<section class=\"nx-card nx-code\" aria-labelledby=\"code-title\"><header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">OpenCode</p><h2 id=\"code-title\">Tu API de código</h2></div></header><p class=\"nx-oc-hint\">No encontré la base local de OpenCode.</p></section>",
+        );
+    }
+    var chips = std.ArrayList(u8).init(allocator);
+    var locals: usize = 0;
+    for (d.providers, 0..) |p, i| {
+        if (p.local) locals += 1;
+        if (i >= 8) break;
+        const label = if (p.local) "local" else "remoto";
+        try chips.appendSlice(try std.fmt.allocPrint(
+            allocator,
+            "<span class=\"nx-code-chip\" title=\"{s}\"><i class=\"nx-status-dot {s}\" aria-hidden=\"true\"></i>{s}<small>{s}</small></span>",
+            .{ try esc(allocator, p.base_url), if (p.local) "is-on" else "is-soft", try esc(allocator, p.id), label },
+        ));
+    }
+    const tokens = try humanCount(allocator, s.tokens);
+    const model = if (d.code_model.len > 0)
+        try esc(allocator, d.code_model)
+    else if (s.top_model.len > 0)
+        try esc(allocator, s.top_model)
+    else
+        try allocator.dupe(u8, "sin modelo");
+    const model_small = if (d.code_model.len > 0) "por defecto" else "más usado";
+    const tools = try humanCount(allocator, s.tool_calls);
+    const days_txt = try std.fmt.allocPrint(allocator, "{d} días", .{s.days});
+    return std.fmt.allocPrint(
+        allocator,
+        "<section class=\"nx-card nx-code\" aria-labelledby=\"code-title\">" ++
+            "<header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">OpenCode</p><h2 id=\"code-title\">Tu API de código</h2></div><span class=\"nx-code-badge\">{d} proveedores</span></header>" ++
+            "<p class=\"nx-code-model\"><span class=\"material-symbols-outlined\">smart_toy</span><b>{s}</b><small>{s} · {d} locales</small></p>" ++
+            "<div class=\"nx-code-chips\">{s}</div>" ++
+            "<div class=\"nx-code-stats\"><span><b>{s}</b>tokens</span><span><b>${d:.2}</b>coste</span><span><b>{d}</b>sesiones</span><span><b>{s}</b>herramientas</span></div>" ++
+            "<p class=\"nx-oc-hint\">Últimos {s} · tu clave nunca se muestra.</p></section>",
+        .{ d.providers.len, model, model_small, locals, chips.items, tokens, s.cost, s.sessions, tools, days_txt },
+    );
+}
+
+fn relativeMs(allocator: std.mem.Allocator, updated_ms: i64, now_ms: i64) ![]const u8 {
+    const secs = @divFloor(@max(now_ms - updated_ms, 0), 1000);
+    if (secs < 60) return allocator.dupe(u8, "ahora");
+    if (secs < 3600) return std.fmt.allocPrint(allocator, "hace {d} min", .{@divFloor(secs, 60)});
+    if (secs < 86400) return std.fmt.allocPrint(allocator, "hace {d} h", .{@divFloor(secs, 3600)});
+    return std.fmt.allocPrint(allocator, "hace {d} d", .{@divFloor(secs, 86400)});
+}
+
+fn humanCount(allocator: std.mem.Allocator, n: i64) ![]const u8 {
+    const v = @max(n, 0);
+    if (v >= 1_000_000) return std.fmt.allocPrint(allocator, "{d:.1} M", .{@as(f64, @floatFromInt(v)) / 1_000_000.0});
+    if (v >= 1_000) return std.fmt.allocPrint(allocator, "{d:.0} K", .{@as(f64, @floatFromInt(v)) / 1_000.0});
+    return std.fmt.allocPrint(allocator, "{d}", .{v});
+}
+
+/// Cuota mensual de IA: gasto real (`usage_metrics`) contra el tope de
+/// `OPENROUTER_MAX_COST_USD`. Sin clave configurada no finge un cero sano.
+pub fn aiQuotaCard(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
+    const budget = if (d.ai_max_cost > 0) d.ai_max_cost else 0;
+    const spent = @max(d.ai_spent_month, 0);
+    const pct: u8 = if (budget > 0)
+        @intFromFloat(@round(@min(spent / budget * 100.0, 100.0)))
+    else
+        0;
+    const alert = budget > 0 and spent >= budget * 0.9;
+    const dot = if (!d.ai_configured or alert) "is-off" else "is-on";
+    const state = if (!d.ai_configured) "Sin clave" else if (alert) "Cerca del límite" else "Este mes";
+    const spent_txt = try std.fmt.allocPrint(allocator, "${d:.2}", .{spent});
+    const meta = if (budget > 0)
+        try std.fmt.allocPrint(allocator, "{d}% de ${d:.2} · quedan ${d:.2}", .{ pct, budget, @max(budget - spent, 0) })
+    else
+        try allocator.dupe(u8, "sin presupuesto configurado");
+    return std.fmt.allocPrint(
+        allocator,
+        "<section class=\"nx-card nx-quota\" aria-labelledby=\"quota-title\">" ++
+            "<header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">NOVA AI</p><h2 id=\"quota-title\">Cuota de IA</h2></div><span class=\"nx-oc-state\"><i class=\"nx-status-dot {s}\" aria-hidden=\"true\"></i>{s}</span></header>" ++
+            "<div class=\"nx-sys-meter\"><div class=\"nx-sys-meter-head\"><span><span class=\"material-symbols-outlined\">payments</span>Gasto OpenRouter</span><b>{s}</b></div>" ++
+            "<div class=\"nx-sys-track\"><i style=\"width:{d}%\"></i></div><small>{s}</small></div>" ++
+            "<footer class=\"nx-quota-foot\"><span>{s}</span><a class=\"nx-text-link\" href=\"/settings\">Ajustes<span class=\"material-symbols-outlined\">arrow_forward</span></a></footer></section>",
+        .{ dot, state, spent_txt, pct, meta, if (d.ai_configured) "Clave configurada" else "OPENROUTER_API_KEY vacía" },
+    );
+}
+
+/// Lista de sesiones de OpenCode con modelo, carpeta, antigüedad, tokens y
+/// coste. Es la vista que PhoneBox llama «Sessions», con datos reales.
+pub fn sessionsCard(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
+    if (d.sessions.len == 0) {
+        return allocator.dupe(
+            u8,
+            "<section class=\"nx-card nx-sessions\" aria-labelledby=\"sessions-title\"><header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">OpenCode</p><h2 id=\"sessions-title\">Sesiones recientes</h2></div></header><p class=\"nx-oc-hint\">Sin sesiones locales, o la base de OpenCode no está disponible.</p></section>",
+        );
+    }
+    const now_ms = std.time.milliTimestamp();
+    var rows = std.ArrayList(u8).init(allocator);
+    var total_cost: f64 = 0;
+    var total_tokens: i64 = 0;
+    for (d.sessions) |s| {
+        const title = if (s.title.len > 0) s.title else "Sin título";
+        const safe_title = try esc(allocator, title);
+        const base_dir = std.fs.path.basename(s.directory);
+        const safe_dir = try esc(allocator, if (base_dir.len > 0) base_dir else s.directory);
+        const safe_model = try esc(allocator, if (s.model.len > 0) s.model else "sin modelo");
+        const when = try relativeMs(allocator, s.updated_ms, now_ms);
+        const tokens = try humanCount(allocator, s.tokens);
+        const cost = try std.fmt.allocPrint(allocator, "${d:.2}", .{@max(s.cost, 0)});
+        total_cost += @max(s.cost, 0);
+        total_tokens += @max(s.tokens, 0);
+        try rows.appendSlice(try std.fmt.allocPrint(
+            allocator,
+            "<div><div class=\"nx-session-row\"><b>{s}</b><span>{s} · {s}</span><small>{s} · {s} · {s}</small></div></div>",
+            .{ safe_title, safe_model, safe_dir, when, tokens, cost },
+        ));
+    }
+    const total_cost_txt = try std.fmt.allocPrint(allocator, "${d:.2}", .{total_cost});
+    const total_tokens_txt = try humanCount(allocator, total_tokens);
+    return std.fmt.allocPrint(
+        allocator,
+        "<section class=\"nx-card nx-sessions\" aria-labelledby=\"sessions-title\">" ++
+            "<header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">OpenCode</p><h2 id=\"sessions-title\">Sesiones recientes</h2></div><a class=\"nx-icon-button\" href=\"/dashboard/opencode/abrir\" aria-label=\"Abrir OpenCode\"><span class=\"material-symbols-outlined\">arrow_outward</span></a></header>" ++
+            "<div class=\"nx-notes-list\">{s}</div>" ++
+            "<footer class=\"nx-quota-foot\"><span>{d} sesiones · {s} tokens</span><span>{s}</span></footer></section>",
+        .{ rows.items, d.sessions.len, total_tokens_txt, total_cost_txt },
+    );
+}
+
+/// Bandeja de avisos: reúne en un solo lugar lo que de verdad requiere
+/// atención ahora (tareas que vencen, exámenes, presupuesto de IA, MCP
+/// caído, copias de seguridad). No inventa avisos: si todo está en orden,
+/// lo dice.
+pub fn alertsCard(allocator: std.mem.Allocator, d: Datos) ![]const u8 {
+    const Alert = struct { icon: []const u8, text: []const u8, href: []const u8, level: []const u8 };
+    var list = std.ArrayList(Alert).init(allocator);
+
+    // Presupuesto de IA al 90 % o más.
+    if (d.ai_max_cost > 0 and d.ai_spent_month >= d.ai_max_cost * 0.9) {
+        try list.append(.{
+            .icon = "payments",
+            .text = try std.fmt.allocPrint(allocator, "Gasto de IA en ${d:.2} de ${d:.2}", .{ d.ai_spent_month, d.ai_max_cost }),
+            .href = "/settings",
+            .level = "warn",
+        });
+    }
+    // Tareas que vencen hoy o mañana.
+    const today = std.time.timestamp();
+    for (d.tareas) |t| {
+        const due = parseDate(t.vencimiento) orelse continue;
+        const days = @divFloor(due - today, 86400);
+        if (days < -1 or days > 1) continue;
+        const when = if (days < 0) "venció ayer" else if (days == 0) "vence hoy" else "vence mañana";
+        try list.append(.{
+            .icon = "assignment_late",
+            .text = try std.fmt.allocPrint(allocator, "{s} · {s}", .{ t.titulo, when }),
+            .href = "/dashboard/planner",
+            .level = if (days < 0) "danger" else "warn",
+        });
+    }
+    // Exámenes próximos (7 días).
+    for (d.eventos) |e| {
+        if (!std.mem.eql(u8, e.tipo, "examen") and !std.mem.eql(u8, e.tipo, "evaluacion")) continue;
+        const due = parseDate(e.fecha) orelse continue;
+        const days = @divFloor(due - today, 86400);
+        if (days < 0 or days > 7) continue;
+        try list.append(.{
+            .icon = "event",
+            .text = try std.fmt.allocPrint(allocator, "{s} en {d} d", .{ e.titulo, days }),
+            .href = "/dashboard/calendar",
+            .level = "info",
+        });
+    }
+    // Conexiones caídas.
+    if (!d.connected and !d.from_cache) {
+        try list.append(.{ .icon = "cloud_off", .text = "Mikareno sin conexión", .href = "/dashboard/mcp", .level = "danger" });
+    }
+    if (!d.genoffice_connected) {
+        try list.append(.{ .icon = "description", .text = "GenOffice sin conexión", .href = "/dashboard/mcp", .level = "warn" });
+    }
+
+    var rows = std.ArrayList(u8).init(allocator);
+    var count: usize = 0;
+    for (list.items) |a| {
+        count += 1;
+        if (count > 6) break;
+        try rows.appendSlice(try std.fmt.allocPrint(
+            allocator,
+            "<a class=\"nx-alert nx-alert-{s}\" href=\"{s}\"><span class=\"material-symbols-outlined\">{s}</span><span>{s}</span><span class=\"material-symbols-outlined nx-alert-arrow\">chevron_right</span></a>",
+            .{ a.level, a.href, a.icon, try esc(allocator, a.text) },
+        ));
+    }
+    const badge = if (count > 0)
+        try std.fmt.allocPrint(allocator, "<span class=\"nx-alert-count\">{d}</span>", .{count})
+    else
+        "<span class=\"nx-alert-count is-ok\">al día</span>";
+    const head = try std.fmt.allocPrint(
+        allocator,
+        "<header class=\"nx-card-head\"><div><p class=\"nx-eyebrow\">Ahora</p><h2 id=\"alerts-title\">Avisos</h2></div>{s}</header>",
+        .{badge},
+    );
+    if (count == 0) {
+        return std.fmt.allocPrint(
+            allocator,
+            "<section class=\"nx-card nx-alerts\" aria-labelledby=\"alerts-title\">{s}<p class=\"nx-alerts-empty\">Todo al día. No hay nada urgente.</p></section>",
+            .{head},
+        );
+    }
+    return std.fmt.allocPrint(
+        allocator,
+        "<section class=\"nx-card nx-alerts\" aria-labelledby=\"alerts-title\">{s}<div class=\"nx-alerts-list\">{s}</div></section>",
+        .{ head, rows.items },
+    );
+}
+
+fn parseDate(s: []const u8) ?i64 {
+    if (s.len < 10) return null;
+    const y = std.fmt.parseInt(i64, s[0..4], 10) catch return null;
+    const m = std.fmt.parseInt(i64, s[5..7], 10) catch return null;
+    const d = std.fmt.parseInt(i64, s[8..10], 10) catch return null;
+    if (m < 1 or m > 12 or d < 1 or d > 31) return null;
+    // days_from_civil (Howard Hinnant), a segundos.
+    const yy = y - (if (m <= 2) @as(i64, 1) else 0);
+    const era = @divFloor(yy, 400);
+    const yoe = yy - era * 400;
+    const mp = m + (if (m > 2) @as(i64, -3) else 9);
+    const doy = @divFloor(153 * mp + 2, 5) + d - 1;
+    const doe = yoe * 365 + @divFloor(yoe, 4) - @divFloor(yoe, 100) + doy;
+    return (era * 146097 + doe - 719468) * 86400;
 }
 
 fn connCard(

@@ -45,6 +45,11 @@ const MESES = [_][]const u8{
     "julio", "agosto",  "septiembre", "octubre", "noviembre", "diciembre",
 };
 
+const MESES_CORTOS = [_][]const u8{
+    "ene", "feb", "mar", "abr", "may", "jun",
+    "jul", "ago", "sep", "oct", "nov", "dic",
+};
+
 const DIAS_LARGOS = [_][]const u8{
     "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado",
 };
@@ -570,12 +575,13 @@ fn appendWeek(
 
     try body.appendSlice(try std.fmt.allocPrint(
         allocator,
-        "<div class=\"nx-cal-nav\"><a class=\"nx-cal-nav-btn\" href=\"{s}\" aria-label=\"Semana anterior\"><span class=\"material-symbols-outlined\">chevron_left</span></a><div class=\"nx-cal-title\"><span class=\"nx-cal-month\">{d} – {d} {s} {d}</span><span class=\"nx-cal-badge\">Semana</span></div><a class=\"nx-cal-nav-btn\" href=\"{s}\" aria-label=\"Semana siguiente\"><span class=\"material-symbols-outlined\">chevron_right</span></a></div>",
+        "<div class=\"nx-cal-nav\"><a class=\"nx-cal-nav-btn\" href=\"{s}\" aria-label=\"Semana anterior\"><span class=\"material-symbols-outlined\">chevron_left</span></a><div class=\"nx-cal-title\"><span class=\"nx-cal-month\">{d} {s} – {d} {s} {d}</span><span class=\"nx-cal-badge\">Semana</span></div><a class=\"nx-cal-nav-btn\" href=\"{s}\" aria-label=\"Semana siguiente\"><span class=\"material-symbols-outlined\">chevron_right</span></a></div>",
         .{
             try viewHref(allocator, .week, prev_cur),
             start_civil.day,
+            MESES_CORTOS[@intCast(start_civil.month - 1)],
             end_civil.day,
-            MESES[@intCast(end_civil.month - 1)],
+            MESES_CORTOS[@intCast(end_civil.month - 1)],
             end_civil.year,
             try viewHref(allocator, .week, next_cur),
         },

@@ -27,6 +27,7 @@ const tasks = @import("tasks.zig");
 const audio = @import("audio.zig");
 const nativesync = @import("nativesync.zig");
 const reminders = @import("reminders.zig");
+const obsidian_graph = @import("obsidian_graph.zig");
 
 pub const App = struct {
     allocator: std.mem.Allocator,
@@ -112,6 +113,7 @@ pub const App = struct {
         if (std.mem.eql(u8, path, "/settings")) return self.cleanPage(allocator, .settings, path, username);
         if (std.mem.eql(u8, path, "/settings/password")) return self.password(allocator, request, auth.?);
         if (std.mem.eql(u8, path, "/api/settings/ai")) return self.settingsAi(allocator, request, username);
+        if (std.mem.eql(u8, path, "/api/system")) return self.systemJson(allocator);
 
         if (std.mem.eql(u8, path, "/api/calendar.ics") or std.mem.eql(u8, path, "/dashboard/calendar.ics")) return self.calendarIcs(allocator);
         // Búsqueda global: notas + Mikareno + Google. Sustituye a la búsqueda
@@ -154,6 +156,10 @@ pub const App = struct {
         if (std.mem.eql(u8, path, "/dashboard/reminders")) {
             const content = try reminders.renderPage(allocator, self.db);
             return .{ .status = 200, .content_type = "text/html; charset=utf-8", .body = try templates.renderShell(allocator, path, content, username, true, self.config.mikareno_mcp_url) };
+        }
+        // Grafo interactivo del vault Obsidian: lee VAULT_DIR en solo lectura.
+        if (std.mem.eql(u8, path, "/dashboard/notes/graph") or std.mem.eql(u8, path, "/dashboard/notes/graph/")) {
+            return obsidian_graph.render(allocator, self.config);
         }
         // Sync JSON para el cliente de escritorio nativo (GTK, sin web).
         if (std.mem.eql(u8, path, "/api/native/sync")) {
@@ -596,11 +602,21 @@ pub const App = struct {
         datos.auth_disabled = self.config.auth_disabled;
         datos.vault_path = self.config.vault_dir;
         datos.opencode = panel.opencodeInfo(allocator);
+        datos.system = system_metrics.collect(allocator, std.fs.path.dirname(self.config.db_path) orelse ".");
+        if (page == .dashboard) {
+            datos.ai_spent_month = self.spentThisMonth() catch 0;
+            datos.sessions = panel.opencodeSessions(allocator, 6);
+            datos.code_stats = panel.codeStats(allocator, 30);
+            datos.providers = panel.codeProviders(allocator);
+            datos.code_model = panel.codeDefaultModel(allocator);
+        }
         if (page == .mcp) {
             datos.mcp_tools = mcp_client.listTools(allocator, self.config.mikareno_mcp_url, self.config.mcp_timeout_ms, true) catch &.{};
         }
         const content = try templates.fillPage(allocator, page, templates.contentFor(page), self.config.openrouter_model, username, datos, self.db);
-        return .{ .status = 200, .content_type = "text/html; charset=utf-8", .body = try templates.renderShell(allocator, route, content, username, true, self.config.mikareno_mcp_url) };
+        const headers = try allocator.alloc(http.Header, 1);
+        headers[0] = .{ .name = "Cache-Control", .value = "no-store" };
+        return .{ .status = 200, .content_type = "text/html; charset=utf-8", .body = try templates.renderShell(allocator, route, content, username, true, self.config.mikareno_mcp_url), .headers = headers };
     }
 
     fn partialDashboard(self: *App, allocator: std.mem.Allocator, partial: []const u8) ![]const u8 {
@@ -1141,6 +1157,30 @@ pub const App = struct {
 
     fn office(self: *App, allocator: std.mem.Allocator, request: *const http.Request, username: []const u8, user_id: i64) !http.Response {
         return office_mod.handle(allocator, self.db, self.config, request, username, user_id);
+    }
+
+    fn systemJson(self: *App, allocator: std.mem.Allocator) !http.Response {
+        const m = system_metrics.collect(allocator, std.fs.path.dirname(self.config.db_path) orelse ".");
+        var gpu = std.json.ObjectMap.init(allocator);
+        try gpu.put("available", .{ .bool = m.gpu.available });
+        try gpu.put("name", .{ .string = m.gpu.name });
+        try gpu.put("util_pct", .{ .integer = m.gpu.util_pct });
+        try gpu.put("mem_used_mb", .{ .integer = m.gpu.mem_used_mb });
+        try gpu.put("mem_total_mb", .{ .integer = m.gpu.mem_total_mb });
+        try gpu.put("temp_c", .{ .integer = m.gpu.temp_c });
+        var obj = std.json.ObjectMap.init(allocator);
+        try obj.put("cpu_pct", .{ .integer = m.cpu_pct });
+        try obj.put("cores", .{ .integer = m.cores });
+        try obj.put("load1", .{ .float = m.load1 });
+        try obj.put("load5", .{ .float = m.load5 });
+        try obj.put("load15", .{ .float = m.load15 });
+        try obj.put("ram_mb_used", .{ .integer = m.ram_mb_used });
+        try obj.put("ram_mb_total", .{ .integer = m.ram_mb_total });
+        try obj.put("disk_mb_free", .{ .integer = m.disk_mb_free });
+        try obj.put("disk_mb_total", .{ .integer = m.disk_mb_total });
+        try obj.put("uptime_secs", .{ .integer = @intCast(m.uptime_secs) });
+        try obj.put("gpu", .{ .object = gpu });
+        return jsonResponse(allocator, 200, .{ .object = obj });
     }
 
     fn admin(self: *App, allocator: std.mem.Allocator, request: *const http.Request, username: []const u8) !http.Response {

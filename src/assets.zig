@@ -106,7 +106,7 @@ pub fn etagForBytes(bytes: []const u8) []const u8 {
 }
 
 fn knownTheme(theme: []const u8) bool {
-    const names = [_][]const u8{ "gruvbox", "osaka-jade", "tokyo-night", "catppuccin", "nord", "dracula", "rose-pine", "everforest", "solarized", "kanagawa", "nebula" };
+    const names = [_][]const u8{ "gruvbox", "osaka-jade", "tokyo-night", "catppuccin", "nord", "dracula", "rose-pine", "everforest", "solarized", "kanagawa", "nebula", "aurora" };
     for (names) |name| if (std.mem.eql(u8, theme, name)) return true;
     return false;
 }

@@ -79,16 +79,21 @@ pub fn fillPage(allocator: std.mem.Allocator, page: TemplatePage, source: []cons
         .{ .slot = "CLASSES", .value = classes_html },
         .{ .slot = "EXAM", .value = exam_html },
         .{ .slot = "FOCUS", .value = "<div class=\"nx-card\"><p class=\"nx-eyebrow\">Enfoque</p><p class=\"text-sm text-on-surface-variant\">Tu espacio de estudio está listo.</p></div>" },
-        .{ .slot = "GREETING", .value = "Bienvenido, señor" },
+        .{ .slot = "GREETING", .value = "<span class=\"nx-hero-hi\">Bienvenido,</span><br><em class=\"nx-hero-name\">señor</em>" },
         .{ .slot = "KPI_AVG", .value = try panel.kpiAvg(allocator, datos) },
         .{ .slot = "KPI_CLASSES", .value = try panel.kpiClasses(allocator, datos) },
         .{ .slot = "KPI_CONV", .value = try panel.kpiConv(allocator, datos) },
         .{ .slot = "KPI_NOTES", .value = try panel.kpiNotes(allocator, datos) },
         .{ .slot = "KPI_TASKS_TODAY", .value = try panel.kpiTasks(allocator, datos, .today, "pendientes") },
         .{ .slot = "KPI_TASKS_WEEK", .value = try panel.kpiTasks(allocator, datos, .week, "activas") },
+        .{ .slot = "SYSTEM", .value = try panel.systemMonitor(allocator, datos.system) },
+        .{ .slot = "AI_QUOTA", .value = try panel.aiQuotaCard(allocator, datos) },
         .{ .slot = "NEXT_EVENT", .value = next_event_html },
         .{ .slot = "NOTES", .value = notes_html },
         .{ .slot = "OPENCODE", .value = try panel.opencodeCard(allocator, datos.opencode) },
+        .{ .slot = "SESSIONS", .value = try panel.sessionsCard(allocator, datos) },
+        .{ .slot = "CODE", .value = try panel.codeCard(allocator, datos) },
+        .{ .slot = "ALERTS", .value = try panel.alertsCard(allocator, datos) },
         .{ .slot = "SUBJECT_BARS", .value = try panel.subjectBars(allocator, datos) },
         .{ .slot = "SUBJECT_OPTIONS", .value = subject_options_html },
         .{ .slot = "SYNC", .value = try panel.syncLabel(allocator, datos) },
@@ -128,9 +133,9 @@ pub fn fillPage(allocator: std.mem.Allocator, page: TemplatePage, source: []cons
     const notes_values = [_]Replacement{
         .{ .slot = "BACKLINKS", .value = "" },
         .{ .slot = "BACKLINKS_COUNT", .value = "0" },
-        .{ .slot = "GRAPH", .value = "<p class=\"text-sm text-on-surface-variant\">El grafo aparecerá al crear notas.</p>" },
-        .{ .slot = "GRAPH_META", .value = "" },
-        .{ .slot = "GRAPH_STATS", .value = "0 notas" },
+        .{ .slot = "GRAPH", .value = "<iframe id=\"nx-graph-frame\" src=\"/dashboard/notes/graph?embed=1\" title=\"Grafo del vault SegundoCerebro\" loading=\"lazy\"></iframe>" },
+        .{ .slot = "GRAPH_META", .value = "Vista interactiva" },
+        .{ .slot = "GRAPH_STATS", .value = "SegundoCerebro" },
         .{ .slot = "NOTES_COUNT", .value = "0" },
         .{ .slot = "NOTES_LIST", .value = "<p class=\"text-sm text-on-surface-variant\">Todavía no hay notas. Crea una para comenzar.</p>" },
         .{ .slot = "NOTES_RECENT", .value = "" },
@@ -389,6 +394,7 @@ fn primaryPath(route: []const u8) []const u8 {
     if (std.mem.startsWith(u8, route, "/dashboard/reminders")) return "recordatorios";
     if (std.mem.startsWith(u8, route, "/dashboard/ai") or std.mem.eql(u8, route, "/ai")) return "asistente-academico";
     if (std.mem.startsWith(u8, route, "/dashboard/material")) return "generador-de-material";
+    if (std.mem.eql(u8, route, "/dashboard/notes/graph") or std.mem.startsWith(u8, route, "/dashboard/notes/graph/")) return "grafo-de-notas";
     if (std.mem.startsWith(u8, route, "/dashboard/notes") or std.mem.startsWith(u8, route, "/app/notes")) return "segundo-cerebro";
     if (std.mem.startsWith(u8, route, "/dashboard/flashcards")) return "tarjetas";
     if (std.mem.startsWith(u8, route, "/dashboard/search")) return "busqueda-global";
@@ -424,6 +430,7 @@ fn routeForPath(data_path: []const u8) []const u8 {
         .{ .key = "generador-de-material", .route = "/dashboard/material" },
         .{ .key = "mis-notas", .route = "/dashboard/notes" },
         .{ .key = "segundo-cerebro", .route = "/dashboard/notes" },
+        .{ .key = "grafo-de-notas", .route = "/dashboard/notes/graph" },
         .{ .key = "tarjetas", .route = "/dashboard/flashcards" },
         .{ .key = "busqueda-global", .route = "/dashboard/search" },
         .{ .key = "documentos", .route = "/office/docs" },

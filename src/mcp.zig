@@ -60,6 +60,7 @@ fn dispatch(allocator: std.mem.Allocator, db: *sqlite.Db, config: *const config_
         });
     }
     if (std.mem.eql(u8, method, "notifications/initialized")) return json.object(allocator, &.{});
+    if (std.mem.eql(u8, method, "ping")) return json.object(allocator, &.{});
     if (std.mem.eql(u8, method, "tools/list")) return json.object(allocator, &.{.{ .key = "tools", .value = try toolDefinitions(allocator) }});
     if (!std.mem.eql(u8, method, "tools/call")) return error.MethodNotFound;
     const name = json.getString(params, "name") orelse return error.InvalidParams;

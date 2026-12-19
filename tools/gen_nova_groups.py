@@ -31,7 +31,10 @@ BASE_URL = "http://127.0.0.1:3100"
 GROUPS = {
     "home": ["/dashboard"],
     "notes": ["/dashboard/notes"],
-    "calendar": ["/dashboard/calendar"],
+    "calendar": [
+        "/dashboard/calendar", "/dashboard/calendar/week", "/dashboard/calendar/day",
+        "/dashboard/calendar/weekly", "/dashboard/calendar/daily",
+    ],
     "tasks": ["/dashboard/tasks", "/dashboard/reminders"],
     "audio": ["/dashboard/audio"],
     "settings": ["/dashboard/settings"],
@@ -42,7 +45,9 @@ GROUPS = {
         "/dashboard/subjects", "/dashboard/vida-escolar", "/dashboard/horario",
         "/dashboard/planner", "/dashboard/examenes", "/dashboard/mensajes",
         "/dashboard/perfil", "/dashboard/classroom", "/dashboard/google-calendar",
-        "/dashboard/opencode",
+        "/dashboard/google", "/dashboard/mcp", "/dashboard/schedule",
+        "/dashboard/profile", "/dashboard/opencode", "/dashboard/opencode/abrir",
+        "/dashboard/classroom/upcoming",
     ],
     "chat": ["/dashboard/chat", "/dashboard/ai"],
     "office": ["/office"],
@@ -89,6 +94,9 @@ def parse_items(css):
 
 
 def classes_in(text):
+    # Los comentarios pueden contener extensiones como `.css` o `.js`; si se
+    # cuentan como clases, la regla siguiente se descarta por error.
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
     return set(re.findall(r"\.([A-Za-z_][\w-]*)", text))
 
 
@@ -107,8 +115,12 @@ def dynamic_classes():
 
 
 def route_classes(url):
-    with urllib.request.urlopen(BASE_URL + url, timeout=10) as r:
-        html = r.read().decode("utf-8", "ignore")
+    try:
+        with urllib.request.urlopen(BASE_URL + url, timeout=20) as r:
+            html = r.read().decode("utf-8", "ignore")
+    except Exception as exc:
+        print(f"aviso: no se pudo leer {url}: {exc}", file=sys.stderr)
+        return set()
     out = set()
     for m in re.finditer(r"class=\"([^\"]*)\"", html):
         out.update(m.group(1).split())

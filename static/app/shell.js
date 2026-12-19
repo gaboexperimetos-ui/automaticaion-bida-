@@ -1011,6 +1011,19 @@
     }
   }
 
+  function initGraphEmbed() {
+    var frame = document.getElementById("nx-graph-frame");
+    var controls = document.querySelector(".nx-graph-controls");
+    if (!frame || !controls) { return; }
+    controls.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) { return; }
+      var label = btn.getAttribute("aria-label") || "";
+      var cmd = label === "Ampliar" ? "in" : label === "Reducir" ? "out" : "fit";
+      if (frame.contentWindow) { frame.contentWindow.postMessage({ type: "nx-graph", cmd: cmd }, "*"); }
+    });
+  }
+
   function initNotesEditor() {
     var titleInput = document.querySelector('input[placeholder*="Sin notas"]') || document.getElementById("note-title");
     if (!titleInput) { return; }
@@ -2357,6 +2370,7 @@
    * ================================================================= */
   var THEMES = [
     { id: "nebula", label: "Nébula", bg: "#14101C", accent: "#A88AF5" },
+    { id: "aurora", label: "Aurora", bg: "#F2EFFB", accent: "#6D5AE6" },
     { id: "osaka-jade", label: "Osaka Jade", bg: "#0E1813", accent: "#2DD5B7" },
     { id: "tokyo-night", label: "Tokyo Night", bg: "#1A1B26", accent: "#7AA2F7" },
     { id: "catppuccin", label: "Catppuccin Mocha", bg: "#1E1E2E", accent: "#94E2D5" },
@@ -2854,6 +2868,7 @@
     initCalendar();
     initOfficeDocAi();
     initModelPicker();
+    initGraphEmbed();
     initNotesEditor();
     initChatWorkspace();
     initAssistant();

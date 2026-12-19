@@ -352,7 +352,8 @@ pub fn driveSectionHtml(allocator: std.mem.Allocator, r: DriveResult) ![]const u
         try buf.appendSlice("</td><td>");
         try buf.appendSlice(try security.htmlEscape(allocator, docKindLabel(f.mime)));
         try buf.appendSlice("</td><td>");
-        try buf.appendSlice(try security.htmlEscape(allocator, if (f.modified.len == 0) "—" else f.modified));
+        const modified = if (f.modified.len == 0) "—" else try shortModified(allocator, f.modified);
+        try buf.appendSlice(try security.htmlEscape(allocator, modified));
         try buf.appendSlice("</td><td>");
         const native_convertible = std.mem.eql(u8, f.mime, "application/vnd.google-apps.document") or
             std.mem.eql(u8, f.mime, "application/vnd.google-apps.spreadsheet") or
@@ -378,6 +379,20 @@ pub fn driveSectionHtml(allocator: std.mem.Allocator, r: DriveResult) ![]const u
     return buf.items;
 }
 
+fn shortModified(allocator: std.mem.Allocator, value: []const u8) ![]const u8 {
+    if (value.len < 16 or value[4] != '-' or value[7] != '-' or (value[10] != 'T' and value[10] != ' '))
+        return allocator.dupe(u8, value);
+    const meses = [_][]const u8{ "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" };
+    const month = std.fmt.parseInt(u8, value[5..7], 10) catch return allocator.dupe(u8, value);
+    if (month < 1 or month > 12) return allocator.dupe(u8, value);
+    return std.fmt.allocPrint(allocator, "{s} {s} {s} · {s}", .{
+        value[8..10],
+        meses[@intCast(month - 1)],
+        value[0..4],
+        value[11..16],
+    });
+}
+
 fn docKindLabel(mime: []const u8) []const u8 {
     if (std.mem.eql(u8, mime, "application/vnd.google-apps.document")) return "Google Docs";
     if (std.mem.eql(u8, mime, "application/vnd.google-apps.spreadsheet")) return "Google Sheets";
@@ -385,6 +400,17 @@ fn docKindLabel(mime: []const u8) []const u8 {
     if (std.mem.eql(u8, mime, "application/vnd.google-apps.folder")) return "Carpeta";
     if (isGoogleNative(mime)) return "Google";
     if (mime.len == 0) return "—";
+    if (std.mem.eql(u8, mime, "application/pdf")) return "PDF";
+    if (std.mem.eql(u8, mime, "application/postscript")) return "PostScript";
+    if (std.mem.eql(u8, mime, "application/zip")) return "ZIP";
+    if (std.mem.eql(u8, mime, "application/json")) return "JSON";
+    if (std.mem.eql(u8, mime, "video/mp4")) return "Vídeo MP4";
+    if (std.mem.eql(u8, mime, "image/png")) return "Imagen PNG";
+    if (std.mem.eql(u8, mime, "image/jpeg")) return "Imagen JPEG";
+    if (std.mem.startsWith(u8, mime, "video/")) return "Vídeo";
+    if (std.mem.startsWith(u8, mime, "image/")) return "Imagen";
+    if (std.mem.startsWith(u8, mime, "audio/")) return "Audio";
+    if (std.mem.startsWith(u8, mime, "text/")) return "Texto";
     return mime;
 }
 

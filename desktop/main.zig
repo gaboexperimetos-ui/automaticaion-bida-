@@ -20,6 +20,7 @@
 // F12 abre las herramientas de desarrollo.
 
 const std = @import("std");
+const build_options = @import("build_options");
 
 const c = @cImport({
     @cInclude("gtk/gtk.h");
@@ -325,7 +326,9 @@ fn buildWindow() void {
     const header = c.gtk_header_bar_new();
     c.gtk_header_bar_set_show_close_button(@ptrCast(header), 1);
     c.gtk_header_bar_set_title(@ptrCast(header), "NOVA · Study Platform");
-    c.gtk_header_bar_set_subtitle(@ptrCast(header), "Personal OS · Nébula");
+    var subtitle_buf: [96]u8 = undefined;
+    const subtitle = std.fmt.bufPrintZ(&subtitle_buf, "Personal OS · Nébula · v{s}", .{build_options.version}) catch "Personal OS · Nébula";
+    c.gtk_header_bar_set_subtitle(@ptrCast(header), subtitle.ptr);
     g_title = header;
 
     const back = c.gtk_button_new_from_icon_name("go-previous-symbolic", c.GTK_ICON_SIZE_BUTTON);
@@ -398,6 +401,8 @@ pub fn main() !void {
     c.g_set_prgname("nova");
     c.g_set_application_name("NOVA · Study Platform");
     c.webkit_web_context_set_cache_model(c.webkit_web_context_get_default(), c.WEBKIT_CACHE_MODEL_WEB_BROWSER);
+    // La app local no debe enseñar HTML viejo tras actualizar el backend.
+    c.webkit_web_context_clear_cache(c.webkit_web_context_get_default());
 
     g_full = if (std.posix.getenv("NOVA_GLASS")) |value| std.mem.eql(u8, value, "full") else false;
 

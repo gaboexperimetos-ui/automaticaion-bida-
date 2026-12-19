@@ -450,6 +450,127 @@ kbd { padding: 2px 5px; color: var(--sp-text-muted); background: rgba(255,255,25
   --nova-lime: var(--nx-orange);
   --nova-danger: var(--nx-danger);
 }
+/* Aurora — tema claro lavanda con barra lateral navy. Replica el lenguaje
+   del referente V35 sin cambiar la estructura de Nébula. Vive en nova.css
+   (no en themes.css) para sobrevivir al CSS por grupos. */html[data-theme="aurora"] {
+  --nx-bg: #f2effb;
+  --nx-bg-deep: #e9e4f8;
+  --nx-sidebar: #0b1035;
+  --nx-surface: #ffffff;
+  --nx-surface-2: #ffffff;
+  --nx-surface-3: #ece7fb;
+  --nx-line: rgba(109, 90, 230, .16);
+  --nx-line-rgb: 109, 90, 230;
+  --nx-line-soft: rgba(109, 90, 230, .10);
+  --nx-text: #1b1740;
+  --nx-text-2: #4a4470;
+  --nx-muted: #6f6a92;
+  --nx-faint: #9a94b8;
+  --nx-accent: #6d5ae6;
+  --nx-accent-1: #6d5ae6;
+  --nx-accent-2: #8b7bf0;
+  --nx-accent-3: #5a45d6;
+  --nx-accent-rgb: 109, 90, 230;
+  --nx-accent-strong: #5a45d6;
+  --nx-accent-strong-rgb: 90, 69, 214;
+  --nx-accent-soft: rgba(109, 90, 230, .12);
+  --nx-on-accent: #ffffff;
+  --nx-on-accent-rgb: 255, 255, 255;
+  --nx-blue: #2f8fd8;
+  --nx-blue-rgb: 47, 143, 216;
+  --nx-orange: #e08a2e;
+  --nx-orange-rgb: 224, 138, 46;
+  --nx-danger: #d6455a;
+  --nx-danger-rgb: 214, 69, 90;
+  --nx-success: #199a72;
+  --nx-success-rgb: 25, 154, 114;
+  --nx-shadow-rgb: 60, 42, 130;
+  --nx-plum-rgb: 90, 69, 214;
+  --nx-gradient: linear-gradient(105deg, #6d5ae6, #8b7bf0);
+  --nx-panel-gradient: linear-gradient(160deg, rgba(109, 90, 230, .06), rgba(109, 90, 230, .015) 55%), #ffffff;
+  --nx-shadow: 0 24px 60px rgba(60, 42, 130, .16);
+  --nx-shadow-nebula: 0 18px 44px rgba(60, 42, 130, .16);
+  --sp-bg: #f2effb;
+  --sp-bg-deep: #e9e4f8;
+  --sp-surface: #ffffff;
+  --sp-surface-raised: #ffffff;
+  --sp-surface-high: #ece7fb;
+  --sp-surface-highest: #e2dcf6;
+  --sp-border: rgba(109, 90, 230, .16);
+  --sp-border-soft: rgba(109, 90, 230, .09);
+  --sp-text: #1b1740;
+  --sp-text-secondary: #4a4470;
+  --sp-text-muted: #6f6a92;
+  --sp-teal: #199a72;
+  --sp-teal-soft: rgba(25, 154, 114, .12);
+  --sp-lime: #6d5ae6;
+  --sp-lime-soft: rgba(109, 90, 230, .12);
+  --sp-violet: #e08a2e;
+  --sp-violet-soft: rgba(224, 138, 46, .12);
+  --sp-error: #d6455a;
+  --c-background: 242, 239, 251;
+  --c-on-background: 27, 23, 64;
+  --c-surface: 255, 255, 255;
+  --c-surface-dim: 233, 228, 248;
+  --c-surface-bright: 226, 220, 246;
+  --c-surface-lowest: 233, 228, 248;
+  --c-surface-low: 242, 239, 251;
+  --c-surface-container: 236, 231, 251;
+  --c-surface-high: 226, 220, 246;
+  --c-surface-highest: 226, 220, 246;
+  --c-surface-variant: 236, 231, 251;
+  --c-on-surface: 27, 23, 64;
+  --c-on-surface-variant: 74, 68, 112;
+  --c-inverse-surface: 27, 23, 64;
+  --c-inverse-on-surface: 242, 239, 251;
+  --c-outline: 111, 106, 146;
+  --c-outline-variant: 214, 208, 235;
+  --c-surface-tint: 109, 90, 230;
+  --c-primary: 109, 90, 230;
+  --c-on-primary: 255, 255, 255;
+  --c-primary-container: 109, 90, 230;
+  --c-on-primary-container: 255, 255, 255;
+  --c-inverse-primary: 90, 69, 214;
+  --c-error: 214, 69, 90;
+  --c-on-error: 255, 255, 255;
+  --c-error-container: 236, 231, 251;
+  --c-on-error-container: 214, 69, 90;
+}
+/* La barra lateral mantiene el navy del referente: dentro de ella los
+   textos y superficies vuelven a ser claros. */html[data-theme="aurora"] .nx-sidebar {
+  --nx-text: #f3f0ff;
+  --nx-text-2: #c9c3ea;
+  --nx-muted: #9a93c4;
+  --nx-faint: #6f699c;
+  --nx-line: rgba(255, 255, 255, .10);
+  --nx-line-rgb: 255, 255, 255;
+  --nx-line-soft: rgba(255, 255, 255, .06);
+  --nx-surface: #0b1035;
+  --nx-surface-2: rgba(255, 255, 255, .06);
+  --nx-surface-3: rgba(255, 255, 255, .11);
+  --nx-accent: #a99cff;
+  --nx-accent-strong: #c4baff;
+  --nx-accent-soft: rgba(169, 156, 255, .16);
+  color: #f3f0ff;
+  background: #0b1035;
+}
+html[data-theme="aurora"] body::before {
+  background:
+    radial-gradient(circle at 80% -10%, rgba(109, 90, 230, .16), transparent 34rem),
+    radial-gradient(circle at 8% 4%, rgba(139, 123, 240, .10), transparent 26rem);
+}
+html[data-theme="aurora"] .nx-card,
+html[data-theme="aurora"] .nx-kpi,
+html[data-theme="aurora"] .nx-chart-card,
+html[data-theme="aurora"] .nx-home .nx-hero-side .nx-system {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="aurora"] .nx-sidebar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 18px 50px rgba(11, 16, 53, .20);
+}
 body { background: var(--nx-bg); color: var(--nx-text); font-size: 15px; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 78% -10%, rgba(167,139,250,.035), transparent 32rem); }
 h1, h2, h3, h4 { letter-spacing: -.025em; }
@@ -531,12 +652,22 @@ a { text-decoration: none; }
 .nx-topbar .topbar-user-role { display: block; color: var(--nx-muted); font-size: 9px; line-height: 1.2; }
 .nx-topbar .topbar-user-chevron { color: var(--nx-muted); font-size: 16px; }
 /* Shared page primitives ------------------------------------------------- */.nx-page { width: min(100%, 1500px); margin: 0 auto; padding: 38px 38px 64px; }
+.nx-eyebrow { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: var(--nx-accent); font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.nx-eyebrow > span:empty { width: 6px; height: 6px; background: var(--nx-accent); border-radius: 50%; }
+.nx-page-header > div > p:last-child:not(.nx-eyebrow) { max-width: 650px; margin: 13px 0 0; color: var(--nx-text-2); font-size: 14px; line-height: 1.65; }
 .nx-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; font-size: 12px; font-weight: 650; line-height: 1.2; text-decoration: none; }
 .nx-button .material-symbols-outlined { font-size: 17px; }
 .nx-button-primary { color: #140d26; background: var(--nx-accent); border-color: var(--nx-accent); }
 .nx-button-primary:hover { background: var(--nx-accent-strong); border-color: var(--nx-accent-strong); }
 .nx-text-link .material-symbols-outlined { font-size: 15px; }
+.nx-panel { min-width: 0; padding: 22px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: var(--nx-radius); }
+.nx-panel-head, .nx-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nx-panel-head { margin-bottom: 18px; }
+.nx-panel-head .nx-eyebrow, .nx-section-head .nx-eyebrow { margin-bottom: 5px; }
+.nx-panel-head h2, .nx-section-head h2 { margin: 0; font: 600 19px/1.25 "Space Grotesk", sans-serif; }
 .nx-panel-foot .material-symbols-outlined { font-size: 14px; }
+.nx-panel h3.nx-subhead { margin: 18px 0 8px; font-size: 13px; }
+.nx-classroom-upcoming .nx-panel-head { align-items: flex-start; }
 .nx-input-with-icon > .material-symbols-outlined { position: absolute; left: 12px; top: 50%; z-index: 1; transform: translateY(-50%); color: var(--nx-muted); font-size: 18px; pointer-events: none; }
 .nx-privacy-note .material-symbols-outlined { flex: none; font-size: 15px; }
 .nx-loading-copy, .nx-chat-history-empty { padding: 24px 10px; color: var(--nx-muted); font-size: 11px; text-align: center; }
@@ -546,6 +677,7 @@ a { text-decoration: none; }
 .nx-dashboard-ai-actions button > .material-symbols-outlined { color: var(--nx-accent); font-size: 18px; }
 .nx-dashboard-ai-actions button > .material-symbols-outlined:last-child { color: var(--nx-muted); font-size: 15px; }
 .nx-create-grid button .material-symbols-outlined { font-size: 16px; }
+.nx-chat-history-head .nx-eyebrow { margin-bottom: 4px; }
 .nx-chat-search > .material-symbols-outlined { position: absolute; left: 11px; z-index: 1; color: var(--nx-muted); font-size: 17px; }
 .nx-session-footer .material-symbols-outlined { font-size: 11px; }
 .nx-conversation-actions .nx-button { min-height: 36px; padding-inline: 10px; font-size: 10px; }
@@ -607,6 +739,7 @@ a { text-decoration: none; }
 .nx-grade-empty .material-symbols-outlined { color: var(--nx-muted); font-size: 34px; }
 .nx-subject-goal .material-symbols-outlined { font-size: 14px; }
 .nx-academic-empty > .material-symbols-outlined { color: var(--nx-muted); font-size: 30px; }
+.nx-academic-muted { margin: 0; color: var(--nx-muted); font-size: 11px; }
 .nx-admin-metrics article > .material-symbols-outlined { color: var(--nx-accent); font-size: 20px; }
 .nx-admin-services > article > .material-symbols-outlined { color: var(--nx-accent); }
 /* Fragmentos generados por Rust: mismos componentes nuevos, IDs y datos intactos. */.nova-page:not(.nx-page):not(.nx-chat) { width: min(100%,1500px); margin: 0 auto; padding: 38px 38px 64px; }
@@ -652,6 +785,9 @@ body { font-size: 14px; }
 #rail-toggle { margin-right: 7px; }
 .nx-page { padding: 24px 14px 42px; }
 .nx-button-row .nx-button { flex: 1; }
+.nx-panel { padding: 17px; }
+.nx-panel-head { align-items: flex-start; }
+.nx-panel-head h2 { font-size: 17px; }
 .nx-conversation-actions .nx-button span:not(.material-symbols-outlined) { display: none; }
 .nx-conversation-actions .nx-button { width: 36px; padding: 0; }
 .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-settings-card, .nx-collection, .nx-month-panel, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-daily-panel { padding: 17px; }
@@ -803,7 +939,7 @@ body::before {
     radial-gradient(closest-side at 62% 62%, rgba(103,232,249,.38), transparent 70%),
     radial-gradient(closest-side at 30% 82%, rgba(236,72,153,.30), transparent 72%);
   filter: blur(26px);
-  animation: nx-aurora 26s ease-in-out infinite alternate;
+  animation: none;
 }
 @keyframes nx-aurora {
 from { transform: translate3d(0, 0, 0) scale(1); }
@@ -822,15 +958,13 @@ body::after { animation: none; }
   background:
     linear-gradient(150deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 18%, transparent 46%),
     radial-gradient(130% 90% at 0% 0%, rgba(139,92,246,.16), transparent 62%),
-    rgba(14,21,38,.30);
+    rgba(12,18,34,.90);
   border: 1px solid rgba(255,255,255,.20);
   border-radius: 20px;
   box-shadow:
-    0 24px 70px rgba(0,0,0,.42),
+    0 18px 48px rgba(0,0,0,.34),
     inset 0 1px 0 rgba(255,255,255,.30),
     inset 0 -1px 0 rgba(255,255,255,.05);
-  backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
-  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.08);
 }
 .nx-sidebar::before { content: ""; position: absolute; top: 0; right: 28px; left: 28px; height: 1px; background: linear-gradient(90deg, transparent, rgba(167,139,250,.7), rgba(103,232,249,.35), transparent); }
 .nx-brand-mark { color: #fff; background: var(--nx-gradient); border-radius: 12px; box-shadow: 0 8px 24px rgba(139,92,246,.28); }
@@ -873,22 +1007,22 @@ body::after { animation: none; }
     rgba(17,24,39,.58);
   border-color: rgba(148,163,184,.17);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 34px rgba(0,0,0,.22);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
 }
 .nx-home .nx-card:hover { border-color: rgba(167,139,250,.28); }
 .nx-topbar {
-  background: rgba(12,18,32,.62);
-  backdrop-filter: blur(30px) saturate(160%);
-  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  background: rgba(12,18,32,.94);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
 }
 /* Cabeceras y superficies de producto */.nx-page { max-width: 1540px; }
+.nx-eyebrow { color: #a5f3fc; letter-spacing: .17em; }
 .nx-panel, .nx-week-strip, .nx-collection, .nx-settings-card, .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-month-panel, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-daily-panel, .nx-subject-summary, .nx-profile-hero, .nx-backup-status {
   background: var(--nx-panel-gradient);
   border-color: rgba(148,163,184,.13);
   box-shadow: 0 14px 38px rgba(1,4,12,.18), inset 0 1px rgba(255,255,255,.018);
 }
 .nx-panel, .nx-week-strip, .nx-collection, .nx-settings-card, .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-daily-panel { border-radius: 16px; }
+.nx-panel-head h2 { font-family: "Manrope",sans-serif; letter-spacing: -.025em; }
 .nx-week-days > div.bg-primary-container\/15 { color: #ede9fe; background: linear-gradient(145deg,rgba(139,92,246,.3),rgba(103,232,249,.07)) !important; border-color: rgba(167,139,250,.32) !important; box-shadow: inset 0 0 0 1px rgba(167,139,250,.04); }
 .nx-button-primary, .nx-form-actions button[type="submit"] { color: #fff; background: var(--nx-gradient); border: 1px solid rgba(196,181,253,.26); box-shadow: 0 7px 20px rgba(139,92,246,.16); }
 .nx-button-primary:hover, .nx-form-actions button[type="submit"]:hover { filter: brightness(1.08); box-shadow: 0 9px 25px rgba(139,92,246,.25); }
@@ -903,6 +1037,7 @@ body::after { animation: none; }
 @media (max-width: 620px) {
 .nx-topbar { height: 60px; padding-inline: 10px; border-radius: 14px; }
 .nx-page { padding-top: 18px; }
+.nx-panel, .nx-week-strip { border-radius: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
 .nx-nav-link, .nx-chat-starters button { transition: none; }
@@ -1065,6 +1200,12 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
   border: 1px solid var(--nx-line);
   border-radius: 9px;
 }
+.nx-home .nx-card-head .nx-eyebrow {
+  margin: 0 0 3px;
+  color: var(--nx-muted);
+  font-size: 9px;
+  letter-spacing: .09em;
+}
 .nx-home .nx-card-foot .material-symbols-outlined { font-size: 14px; }
 .nx-home .nx-quick-grid .material-symbols-outlined { font-size: 16px; color: var(--nx-accent); }
 .nx-home .nx-home-all-grid .material-symbols-outlined { font-size: 14px; color: var(--nx-muted); }
@@ -1103,6 +1244,12 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
   }
   .nx-home .nx-chart-card-gauge .nx-gauge-facts b { font-size: 22px; }
 }
+@keyframes nx-sys-pulse {
+0% { box-shadow: 0 0 0 0 rgba(25, 154, 114, .5); }
+70% { box-shadow: 0 0 0 7px rgba(25, 154, 114, 0); }
+100% { box-shadow: 0 0 0 0 rgba(25, 154, 114, 0); }
+}
+.nx-sys-meter-head .material-symbols-outlined { color: var(--nx-accent); font-size: 14px; }
 .nx-conn-state .nx-status-dot { width: 6px; height: 6px; margin-right: 2px; }
 .nx-status-dot.is-soft { background: var(--nx-orange); box-shadow: 0 0 0 3px rgba(255,189,122,.15); }
 .nx-conn footer a .material-symbols-outlined { font-size: 13px; }
@@ -1448,15 +1595,99 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
   background: var(--nx-accent-soft);
   border: 1px solid var(--nx-accent);
 }
+.nx-cal-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  background: var(--nx-line);
+}
+.nx-cal-week-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 220px;
+  padding: 8px 7px;
+  background: var(--nx-surface);
+}
+.nx-cal-week-col.is-today {
+  background: var(--nx-accent-soft);
+  outline: 1px solid var(--nx-accent);
+  outline-offset: -1px;
+}
+.nx-cal-week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--nx-line);
+}
+.nx-cal-week-head span {
+  color: var(--nx-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.nx-cal-week-head strong { color: var(--nx-text); font: 600 16px/1 "Inter", sans-serif; }
+.nx-cal-week-col.is-today .nx-cal-week-head strong { color: var(--nx-accent); }
 .nx-cal-week .nx-cal-chips { flex-direction: column; }
 .nx-cal-week .nx-cal-chip { white-space: normal; }
+.nx-cal-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--nx-line);
+}
+.nx-cal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--nx-surface);
+}
+.nx-cal-row-time {
+  flex: none;
+  width: 94px;
+  color: var(--nx-accent);
+  font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.nx-cal-row-main { flex: 1; min-width: 0; }
+.nx-cal-row-main strong { color: var(--nx-text); font-size: 12px; font-weight: 600; }
+.nx-cal-row-main p {
+  margin: 2px 0 0;
+  color: var(--nx-text-2);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 .nx-cal-row .nx-cal-chip { flex: none; align-self: flex-start; }
+.nx-cal-add form { display: grid; gap: 8px; }
+.nx-cal-add input {
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--nx-text);
+  background: var(--nx-surface-2);
+  border: 1px solid var(--nx-line);
+  border-radius: 7px;
+  font-size: 12px;
+}
+.nx-cal-add input:focus { outline: 2px solid var(--nx-accent); outline-offset: -1px; border-color: transparent; }
 .nx-cal-add .nx-button { justify-self: start; }
+.nx-cal-gcal-note { margin: 10px 0 0; }
 @media (max-width: 1180px) {
 .agenda-layout { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 900px) {
+.nx-cal-week-grid { grid-template-columns: repeat(7, 132px); overflow-x: auto; }
+.nx-cal-row { flex-wrap: wrap; }
+.nx-cal-row-time { width: auto; }
+}
 .nx-flash-review .nx-button { margin: 4px 0 6px; }
 .nx-flash-new .nx-button { justify-self: start; margin-top: 4px; }
+.nx-flash-list > .nx-academic-muted { padding: 14px; }
 .nx-sync-banner .material-symbols-outlined { flex: none; color: var(--nx-orange); font-size: 17px; }
 .nx-sync-banner.is-cached .material-symbols-outlined { color: var(--nx-blue); }
 /* Celdas del calendario: nunca desbordan y muestran "+N más" */.nx-cal-day { overflow: hidden; }
@@ -1492,12 +1723,21 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
   padding: 22px 26px 56px;
   font-size: 13px;
 }
+.nx-sch thead th.is-today { color: var(--nx-accent); background: var(--nx-accent-soft); }
+.nx-sch thead th.is-today span::after {
+  content: " · hoy";
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.nx-sch-cell.is-today { background: rgba(167, 139, 250, .045); }
 .nx-sch-foot .material-symbols-outlined { font-size: 16px; }
 .nx-sch-empty .material-symbols-outlined { font-size: 34px; color: var(--nx-muted); }
 @media (max-width: 760px) {
 .nx-page.nx-schedule-page { padding: 16px 14px 44px; }
 }
 .nx-sch-sinhora h2 .material-symbols-outlined { font-size: 19px; color: var(--nx-orange); }
+.nx-agenda-day.is-today { color: var(--nx-accent); }
 .nx-agenda-item.is-class { border-left-color: var(--nx-accent); }
 .nx-agenda-item.is-event { border-left-color: var(--nx-blue); }
 .nx-agenda-item.is-task { border-left-color: var(--nx-orange); }
@@ -1562,6 +1802,77 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
 }
 .nx-inbox-notice .material-symbols-outlined { font-size: 18px; color: var(--nx-accent); flex: none; }
 .nx-inbox-open .material-symbols-outlined { font-size: 16px; }
+/* =====================================================================
+ *  Inicio V35 · lienzo airoso, tarjetas grandes y monitor oscuro
+ *  Capa final: gana a la base densa sin tocar sus reglas.
+ * ===================================================================== */.nx-page.nx-home {
+  max-width: 1560px;
+  padding: 34px 34px 72px;
+  font-size: 14px;
+}
+.nx-home .nx-home-button.primary { box-shadow: 0 12px 26px rgba(var(--nx-accent-rgb, 167,139,250), .28); }
+.nx-home .nx-kpi-ico .material-symbols-outlined { font-size: 19px; }
+.nx-home .nx-kpis-sub .nx-kpi-ico .material-symbols-outlined { font-size: 17px; }
+/* Tarjetas grandes, esquinas suaves y sombra de papel */.nx-home .nx-card {
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-line);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 18px 44px rgba(var(--nx-shadow-rgb, 0, 0, 0), .055);
+}
+.nx-home .nx-hero-side .nx-system .nx-eyebrow { color: #9aa6e8; }
+.nx-home .nx-hero-side .nx-sys-meter-head .material-symbols-outlined { color: #9aa8ff; }
+@media (max-width: 820px) {
+#contenido:has(.nx-page.nx-home) { padding-top: 16px !important; }
+.nx-page.nx-home { padding: 24px 18px 56px; }
+}
+/* Barra superior clara en Aurora, como el lienzo de V35. */html[data-theme="aurora"] .nx-topbar {
+  background: rgba(255, 255, 255, .96);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  border-color: rgba(109, 90, 230, .14);
+  box-shadow: 0 16px 42px rgba(60, 42, 130, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+html[data-theme="aurora"] .nx-topbar-context { color: var(--nx-muted); }
+html[data-theme="aurora"] .nx-topbar-context strong { color: var(--nx-text); }
+html[data-theme="aurora"] .nx-global-search { background: #fff; border-color: rgba(109, 90, 230, .16); }
+html[data-theme="aurora"] .nx-global-search input { color: var(--nx-text); }
+html[data-theme="aurora"] .nx-global-search kbd { background: #f2effb; border-color: rgba(109, 90, 230, .16); }
+html[data-theme="aurora"] .nx-icon-button { background: rgba(255, 255, 255, .7); border-color: rgba(109, 90, 230, .14); }
+html[data-theme="aurora"] #topProfile { background: rgba(255, 255, 255, .7); border-color: rgba(109, 90, 230, .14) !important; }
+/* Refinamiento V35: lienzo limpio, buscador claro y monitor equilibrado. */html[data-theme="aurora"] body { background: #f8f6ff; }
+html[data-theme="aurora"] body::before {
+  background:
+    radial-gradient(920px 520px at 82% -14%, rgba(109, 90, 230, .085), transparent 72%),
+    radial-gradient(680px 420px at 2% 0%, rgba(139, 123, 240, .045), transparent 72%);
+}
+html[data-theme="aurora"] .nx-global-search input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { background: transparent; }
+html[data-theme="aurora"] .nx-global-search .topbar-search-icon { color: var(--nx-muted); }
+/* Menos aire muerto entre la barra superior y el saludo. */main.app-main:has(.nx-page.nx-home) { padding-top: 22px; }
+.nx-page.nx-home { padding-top: 26px; }
+html[data-theme="aurora"] .nx-home .nx-sync-banner .material-symbols-outlined,
+html[data-theme="aurora"] .nx-home .nx-sync-banner a { color: var(--nx-accent); }
+/* Botón global para volver una pantalla atrás. */.nx-topbar-back { margin-right: 12px; }
+.nx-topbar-back .material-symbols-outlined { font-size: 20px; }
+@media (max-width: 900px) {
+.nx-topbar-back { margin-right: 8px; }
+}
+.nx-code-model .material-symbols-outlined { color: var(--nx-accent); font-size: 18px; }
+.nx-alert .material-symbols-outlined { flex: none; color: var(--nx-accent); font-size: 18px; }
+.nx-alert-warn .material-symbols-outlined { color: #fbbf24; }
+.nx-alert-danger .material-symbols-outlined { color: #f87171; }
+.nx-alert-info .material-symbols-outlined { color: var(--nx-blue); }
+/* Grafo visible en Apuntes en ventanas estrechas (escritorio 880x513). */@media (max-width: 1320px) {
+  .nx-notes-page { height: auto; min-height: calc(100dvh - 72px); overflow: visible; }
+  .nx-notes-layout { grid-template-columns: 215px minmax(360px,1fr); grid-template-rows: auto minmax(520px,auto); height: auto; }
+  .nx-notes-library { grid-column: 1; grid-row: 2; }
+  .nx-writer { grid-column: 2; grid-row: 2; }
+  .nx-knowledge { display: flex; grid-column: 1/-1; grid-row: 1; padding: 12px 13px; border-left: 0; border-bottom: 1px solid var(--nx-line); }
+  .nx-knowledge > header { margin-bottom: 6px; }
+  .nx-graph { margin-top: 6px; }
+  .nx-graph iframe { height: 150px; }
+  .nx-knowledge .nx-outlinks, .nx-knowledge .nx-note-export, .nx-knowledge .nx-graph-stats { display: none; }
+}
 /* Nébula — la estética violeta original, conservada como opción. */html[data-theme="nebula"] {
   --nx-bg: #14101c;
   --nx-bg-deep: #110d18;
@@ -1792,6 +2103,8 @@ body:has(#chat-messages-container) #chat-messages-container { scroll-behavior: a
 html[data-theme="nebula"] {
   --nx-glass-rail: color-mix(in srgb, var(--nx-sidebar) 46%, transparent);
   --nx-glass-tint: rgba(196, 181, 253, .07);
+  --nx-glass-card: var(--nx-surface);
+  --nx-glass-shadow: 0 14px 30px rgba(0, 0, 0, .22);
 }
 /* Nébula conserva su tinte violeta, pero entra en el mismo material. */html[data-theme="nebula"] :is(.nx-panel, .nx-collection, .nx-settings-card, .nx-settings-summary, .nx-subject-card, .nx-daily-panel, .nx-card, .nx-kpi, .nx-week-strip, .nx-vault, .nx-create-menu, .nx-material-brief, .nx-material-result, .nx-router, .nx-playground, .nx-telemetry, .nx-month-panel, .nx-upcoming, .nx-planner-week, .nx-exams-board, .nx-schedule-board, .nx-subject-summary, .nx-profile-hero, .nx-backup-status, .nx-page-status, .nx-version-badge) {
   background:
@@ -1800,8 +2113,6 @@ html[data-theme="nebula"] {
     var(--nx-glass-card);
   border-color: var(--nx-glass-border);
   box-shadow: var(--nx-glass-shadow), inset 0 1px 0 var(--nx-glass-edge);
-  backdrop-filter: blur(var(--nx-glass-blur)) saturate(var(--nx-glass-sat));
-  -webkit-backdrop-filter: blur(var(--nx-glass-blur)) saturate(var(--nx-glass-sat));
 }
 html[data-theme="nebula"] :is(.nx-dashboard-hero, .nx-page-header, .agenda-header) {
   background:
@@ -1810,8 +2121,6 @@ html[data-theme="nebula"] :is(.nx-dashboard-hero, .nx-page-header, .agenda-heade
     var(--nx-glass-card);
   border: 1px solid var(--nx-glass-border);
   box-shadow: var(--nx-glass-shadow), inset 0 1px 0 var(--nx-glass-edge);
-  backdrop-filter: blur(30px) saturate(var(--nx-glass-sat));
-  -webkit-backdrop-filter: blur(30px) saturate(var(--nx-glass-sat));
 }
 /* Superficies del navegador: foco y selección con el acento del tema. */html[data-theme] :focus-visible {
   outline: 2px solid color-mix(in srgb, var(--nx-accent) 80%, transparent);

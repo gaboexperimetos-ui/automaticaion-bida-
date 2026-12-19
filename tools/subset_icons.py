@@ -29,6 +29,10 @@ DYNAMIC = {
     "notifications_active",
     "radio_button_unchecked",
     "delete",
+    "memory",
+    "developer_board",
+    "videogame_asset",
+    "hard_drive",
 }
 
 

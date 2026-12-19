@@ -176,3 +176,88 @@
     boot();
   }
 })();
+
+/*! Monitor del sistema — actualiza la tarjeta del inicio desde /api/system.
+ * Solo actúa si la tarjeta existe. Se detiene con la pestaña oculta y marca
+ * el estado como obsoleto si la petición falla (sin inventar cifras). */
+(function () {
+  "use strict";
+  var root = document.querySelector("[data-sys-root]");
+  if (!root || window.__SP_SYSTEM__) return;
+  window.__SP_SYSTEM__ = true;
+
+  function gb(mb) { return (mb / 1024).toFixed(1) + " GB"; }
+  function uptime(secs) {
+    var d = Math.floor(secs / 86400);
+    var h = Math.floor((secs % 86400) / 3600);
+    var m = Math.floor((secs % 3600) / 60);
+    if (d > 0) return d + "d " + h + "h";
+    if (h > 0) return h + "h " + m + "m";
+    return m + "m";
+  }
+  function pct(used, total) {
+    if (!total) return 0;
+    return Math.max(0, Math.min(100, Math.round((used / total) * 100)));
+  }
+  function setValue(key, text) {
+    var el = root.querySelector('[data-sys-value="' + key + '"]');
+    if (el) el.textContent = text;
+  }
+  function setBar(key, value) {
+    var el = root.querySelector('[data-sys-bar="' + key + '"]');
+    if (el) el.style.width = Math.max(0, Math.min(100, value)) + "%";
+  }
+  function setMeta(key, text) {
+    var el = root.querySelector('[data-sys-meta="' + key + '"]');
+    if (el) el.textContent = text;
+  }
+
+  function render(m) {
+    var ramPct = pct(m.ram_mb_used, m.ram_mb_total);
+    var diskPct = pct(m.disk_mb_total - m.disk_mb_free, m.disk_mb_total);
+    setValue("cpu", m.cpu_pct + "%");
+    setBar("cpu", m.cpu_pct);
+    setMeta("cpu", m.cores + " núcleos · carga " + Number(m.load1).toFixed(2));
+    setValue("ram", gb(m.ram_mb_used));
+    setBar("ram", ramPct);
+    setMeta("ram", gb(m.ram_mb_used) + " de " + gb(m.ram_mb_total) + " · " + ramPct + "%");
+    if (m.gpu && m.gpu.available) {
+      setValue("gpu", m.gpu.util_pct + "%");
+      setBar("gpu", m.gpu.util_pct);
+      setMeta("gpu", gb(m.gpu.mem_used_mb) + " / " + gb(m.gpu.mem_total_mb) + " VRAM · " + m.gpu.temp_c + "°C");
+    } else {
+      setValue("gpu", "—");
+      setBar("gpu", 0);
+      setMeta("gpu", "nvidia-smi no disponible");
+    }
+    setValue("disk", gb(m.disk_mb_free) + " libres");
+    setBar("disk", diskPct);
+    setMeta("disk", diskPct + "% usado de " + gb(m.disk_mb_total));
+    setValue("uptime", uptime(m.uptime_secs));
+    setValue("load", Number(m.load1).toFixed(2) + " · " + Number(m.load5).toFixed(2) + " · " + Number(m.load15).toFixed(2));
+    root.classList.remove("is-stale");
+  }
+
+  var timer = null;
+  function tick() {
+    if (document.hidden) return;
+    fetch("/api/system", { headers: { "Accept": "application/json" }, credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(render)
+      .catch(function () { root.classList.add("is-stale"); });
+  }
+  function start() {
+    if (timer) return;
+    tick();
+    timer = setInterval(tick, 4000);
+  }
+  function stop() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = null;
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stop(); else start();
+  });
+  start();
+})();

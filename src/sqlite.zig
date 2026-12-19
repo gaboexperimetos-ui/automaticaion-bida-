@@ -72,6 +72,25 @@ pub const Db = struct {
         return db;
     }
 
+    /// Abre una base existente en solo lectura y sin migrar ni tocar su WAL.
+    /// Sirve para leer datos de otras aplicaciones (por ejemplo, la base de
+    /// sesiones de OpenCode) sin modificarlas.
+    pub fn openReadOnly(allocator: std.mem.Allocator, path: []const u8) !Db {
+        const z_path = try allocator.dupeZ(u8, path);
+        defer allocator.free(z_path);
+        var raw: ?*DbHandle = null;
+        const code = sqlite3_open_v2(z_path, &raw, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, null);
+        if (code != SQLITE_OK or raw == null) {
+            if (raw) |handle| _ = sqlite3_close_v2(handle);
+            return error.SqliteError;
+        }
+        var db = Db{ .handle = raw.?, .allocator = allocator, .path = path };
+        errdefer _ = sqlite3_close_v2(db.handle);
+        try db.exec("PRAGMA busy_timeout=1500;");
+        try db.exec("PRAGMA query_only=ON;");
+        return db;
+    }
+
     pub fn close(self: *Db) void {
         _ = sqlite3_close_v2(self.handle);
     }
