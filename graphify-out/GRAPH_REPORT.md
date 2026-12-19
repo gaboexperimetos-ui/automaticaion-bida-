@@ -1,7 +1,7 @@
-# Graph Report - styp  (2026-12-15)
+# Graph Report - styp  (2026-12-19)
 
 ## Corpus Check
-- 69 files · ~222,274 words
+- 69 files · ~227,141 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 33 file(s) not represented in the graph (top: .css 19, .woff2 10, (none) 2)
 - WARNING: 33 of 151 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `533087ea`
+- Built from commit: `f8ff13b5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -391,14 +391,14 @@ Cohesion: 1.00
 Nodes (3): initChatWorkspace(), closePanels(), setHistory()
 
 ## Knowledge Gaps
-- **93 isolated node(s):** `dashboard`, `calendar`, `assistant`, `notes`, `mcp` (+88 more)
+- **93 isolated node(s):** `horario`, `tareas`, `evaluaciones`, `asistencia`, `perfil` (+88 more)
   These have ≤1 connection - possible missing edges. (Counts symbols only; 376 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **What connects `dashboard`, `calendar`, `assistant` to the rest of the system?**
+- **What connects `horario`, `tareas`, `evaluaciones` to the rest of the system?**
   _93 weakly-connected nodes found - possible missing edges._
 - **Should `App` be split into smaller, more focused modules?**
   _Cohesion score 0.055040197897340756 - nodes in this community are weakly interconnected._

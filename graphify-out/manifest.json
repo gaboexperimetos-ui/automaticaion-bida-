@@ -24,9 +24,9 @@
     "semantic_hash": "f3368211afd2f865164405eea996c612"
   },
   "desktop/main.zig": {
-    "mtime": 1796599697.5375893,
-    "seen": 1796606695.7435746,
-    "ast_hash": "24e65f863d7f2003ffc4b5d4fb0a5265",
+    "mtime": 1797689863.5912616,
+    "seen": 1797719472.9661038,
+    "ast_hash": "de1be77366723dd521bf78edc7a02b31",
     "semantic_hash": ""
   },
   "main.zig": {
@@ -48,9 +48,9 @@
     "semantic_hash": "5f0a3f44a33ddd73fa8f19e0a64521f1"
   },
   "src/app.zig": {
-    "mtime": 1796937760.8396182,
-    "seen": 1796938407.9694164,
-    "ast_hash": "c77b8bd93f27084c691f614f9a79279e",
+    "mtime": 1797689863.5912616,
+    "seen": 1797719472.9661603,
+    "ast_hash": "578a383fc500f4a8a374d7f063863cb8",
     "semantic_hash": ""
   },
   "src/assets.zig": {
@@ -216,9 +216,9 @@
     "semantic_hash": "53b6e55bb4ebfa94bcd38cdd233cb427"
   },
   "src/templates.zig": {
-    "mtime": 1797370301.9439783,
-    "seen": 1797371603.5374374,
-    "ast_hash": "104b9df2b196454a4221b62b14eefb80",
+    "mtime": 1797690444.8492827,
+    "seen": 1797719472.9662478,
+    "ast_hash": "7cd09905bad305e10366bc238dcc3d67",
     "semantic_hash": ""
   },
   "src/tests.zig": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "docs/API.md": {
-    "mtime": 1796938393.4145906,
-    "seen": 1796938407.9696407,
-    "ast_hash": "14e03d2d740e319466671ef97e98a462",
+    "mtime": 1797719467.9505134,
+    "seen": 1797719472.9663336,
+    "ast_hash": "04b44e5f7a2b42f8e061b8658b1a6854",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "static/stitch-v2/_content/clean/notes.html": {
-    "mtime": 1795278997.0762494,
-    "seen": 1795816828.6375258,
-    "ast_hash": "91c49997a19f06492fa8da43c251561a",
+    "mtime": 1797449354.9999945,
+    "seen": 1797719472.9665117,
+    "ast_hash": "77ecadcaece50b554b90f3a6e961d565",
     "semantic_hash": ""
   },
   "static/stitch-v2/_content/clean/settings.html": {
@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "static/app/obsidian-graph.html": {
-    "mtime": 1797371518.1118286,
-    "seen": 1797371603.5375602,
-    "ast_hash": "8a187a40734c5a004fb7fd159889979c",
+    "mtime": 1797719277.5394263,
+    "seen": 1797719472.966471,
+    "ast_hash": "61909e5aa673420bb5afcba6d9d1f058",
     "semantic_hash": ""
   }
 }

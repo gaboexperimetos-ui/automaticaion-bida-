@@ -6,131 +6,117 @@
 <meta name="color-scheme" content="dark">
 <title>Grafo · SegundoCerebro</title>
 <style>
-  :root {
-    --bg: #0f0c16;
-    --bg2: #14101c;
-    --surface: #1b1626;
-    --surface2: #221c31;
-    --line: rgba(255,255,255,.08);
-    --text: #ece8f4;
-    --muted: #9a94ab;
-    --accent: #a78bfa;
-    --accent2: #7c8bff;
-    --teal: #34d399;
-    --ghost: #6b6580;
-    --danger: #f87171;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { display: flex; flex-direction: column; }
-  body.embed header, body.embed .legend { display: none; }
-
-  header {
-    flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    padding: 12px 18px; background: linear-gradient(180deg, rgba(20,16,28,.96), rgba(20,16,28,.78));
-    border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); z-index: 5;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .orb { width: 30px; height: 30px; border-radius: 50%; flex: none;
-    background: radial-gradient(circle at 30% 25%, #d7c9ff, #7c5cff 45%, #2a1d63 80%);
-    box-shadow: 0 0 18px rgba(124,92,255,.55), inset 0 -2px 6px rgba(0,0,0,.4); }
-  .brand h1 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: .1px; white-space: nowrap; }
-  .brand p { margin: 0; font-size: 10.5px; color: var(--muted); }
-  .stats { display: flex; gap: 14px; margin-left: 6px; }
-  .stats b { color: var(--text); font-size: 12.5px; }
-  .stats span { color: var(--muted); font-size: 10px; display: block; }
-  .stats .stat { line-height: 1.15; }
-  .back { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px;
-    background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 12px;
-    text-decoration: none; transition: .15s; }
-  .back:hover { color: var(--text); border-color: rgba(167,139,250,.45); }
-
-  .search { position: relative; margin-left: auto; }
-  .search input {
-    width: clamp(160px, 26vw, 280px); padding: 9px 12px 9px 34px; border-radius: 10px;
-    background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 13px;
-    outline: none; transition: border-color .15s, box-shadow .15s;
-  }
-  .search input:focus { border-color: rgba(167,139,250,.55); box-shadow: 0 0 0 3px rgba(167,139,250,.15); }
-  .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-  .search .hint { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--muted); }
-
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .seg { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px;
-    background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; color: var(--muted); cursor: pointer; user-select: none; }
-  .seg:hover { color: var(--text); border-color: rgba(255,255,255,.16); }
-  .seg input { accent-color: var(--accent); width: 13px; height: 13px; margin: 0; }
-  button.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 9px;
-    background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 12px;
-    cursor: pointer; transition: .15s; }
-  button.btn:hover { border-color: rgba(167,139,250,.45); background: var(--surface2); }
-  button.btn.primary { background: linear-gradient(180deg, #8b6cff, #6b4fe0); border-color: transparent;
-    box-shadow: 0 8px 20px rgba(107,79,224,.35); }
-  button.btn.primary:hover { filter: brightness(1.08); }
-
-  main { position: relative; flex: 1; min-height: 0; }
-  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-  canvas.grabbing { cursor: grabbing; }
-
-  .legend { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px;
-    padding: 10px 12px; border-radius: 11px; background: rgba(20,16,28,.82); border: 1px solid var(--line);
-    backdrop-filter: blur(8px); font-size: 11px; color: var(--muted); }
-  .legend .row { display: flex; align-items: center; gap: 7px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-  .dot.note { background: var(--accent); }
-  .dot.tag { background: var(--teal); }
-  .dot.ghost { background: transparent; border: 1px dashed var(--ghost); }
-
-  .panel {
-    position: absolute; top: 0; right: 0; height: 100%; width: min(430px, 94vw);
-    background: linear-gradient(180deg, #171226, #120e1e); border-left: 1px solid var(--line);
-    box-shadow: -20px 0 60px rgba(0,0,0,.45); transform: translateX(102%); transition: transform .28s cubic-bezier(.4,.0,.2,1);
-    display: flex; flex-direction: column; z-index: 6;
-  }
-  .panel.open { transform: none; }
-  .panel-head { flex: none; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
-  .panel-head .top { display: flex; align-items: flex-start; gap: 10px; }
-  .panel-head h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.25; word-break: break-word; }
-  .panel-head .close { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 8px;
-    background: var(--surface); border: 1px solid var(--line); color: var(--muted); cursor: pointer; font-size: 16px; }
-  .panel-head .close:hover { color: var(--text); }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { padding: 3px 9px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line);
-    font-size: 10.5px; color: var(--muted); }
-  .chip.folder { color: var(--accent); }
-  .chip.tag { color: var(--teal); }
-  .panel-body { flex: 1; overflow: auto; padding: 16px 18px 28px; }
-  .panel-body::-webkit-scrollbar { width: 9px; }
-  .panel-body::-webkit-scrollbar-thumb { background: #312a44; border-radius: 8px; }
-  .md { font-size: 13.5px; line-height: 1.62; color: #d9d4e6; overflow-wrap: anywhere; }
-  .md h1,.md h2,.md h3,.md h4 { color: #fff; line-height: 1.25; margin: 1.1em 0 .45em; font-weight: 650; }
-  .md h1 { font-size: 20px; } .md h2 { font-size: 17px; } .md h3 { font-size: 15px; } .md h4 { font-size: 13.5px; }
-  .md p { margin: .6em 0; }
-  .md ul { margin: .4em 0; padding-left: 1.25em; }
-  .md li { margin: .18em 0; }
-  .md code { background: #241d35; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
-  .md pre { background: #0d0a16; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; overflow: auto; font-size: 12px; }
-  .md pre code { background: none; border: 0; padding: 0; }
-  .md blockquote { margin: .6em 0; padding: .2em .9em; border-left: 3px solid var(--accent); color: var(--muted); }
-  .md a.wl { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(167,139,250,.5); cursor: pointer; }
-  .md a.wl:hover { background: rgba(167,139,250,.12); }
-  .md a.wl.broken { color: var(--ghost); border-bottom-style: dotted; }
-  .empty { color: var(--muted); font-size: 13px; }
-
-  .toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(10px);
-    padding: 8px 14px; border-radius: 10px; background: rgba(30,24,44,.95); border: 1px solid var(--line);
-    font-size: 12px; color: var(--text); opacity: 0; pointer-events: none; transition: .25s; z-index: 8; }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  @media (max-width: 720px) {
-    header { padding: 10px 12px; gap: 10px; }
-    .stats { display: none; }
-    .brand p { display: none; }
-    .search { margin-left: 0; order: 3; width: 100%; }
-    .search input { width: 100%; }
-    .controls { margin-left: auto; }
-    .legend { display: none; }
+  :root { --bg:#080b14; --surface:#111827; --surface2:#172033; --line:rgba(167,139,250,.14); --text:#f3f6ff; --muted:#96a3bd; --accent:#a78bfa; --teal:#2dd4bf; --ghost:#64719a; --danger:#ffb4ab; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; color:var(--text); font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(120% 90% at 18% 0%,rgba(124,92,255,.16),transparent 52%),radial-gradient(90% 80% at 92% 100%,rgba(34,211,238,.10),transparent 55%),var(--bg); }
+  body { display:flex; flex-direction:column; }
+  body.embed header, body.embed .legend, body.embed .stats, body.embed .taglens,
+  body.embed .side, body.embed .side.open { display:none; }
+  header { flex:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 16px; background:linear-gradient(180deg,rgba(11,16,32,.92),rgba(11,16,32,.70)); border-bottom:1px solid var(--line); backdrop-filter:blur(14px) saturate(1.15); box-shadow:0 10px 34px rgba(0,0,0,.28); z-index:5; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .orb { width:30px; height:30px; border-radius:50%; flex:none; background:radial-gradient(circle at 32% 26%,#f5f0ff 0%,#b9a2ff 26%,#6d5ae6 56%,#1c1446 100%); box-shadow:0 0 0 1px rgba(196,181,253,.35),0 0 22px rgba(124,92,255,.55),inset 0 -3px 8px rgba(0,0,0,.45); }
+  .brand h1 { font-size:15px; font-weight:650; margin:0; letter-spacing:.2px; white-space:nowrap; }
+  .brand p { margin:0; font-size:10.5px; color:var(--muted); }
+  .stats { display:flex; gap:8px; margin-left:4px; }
+  .stats b { color:var(--text); font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .stats span { color:var(--muted); font-size:10px; display:block; }
+  .stats .stat { line-height:1.15; padding:4px 10px; border-radius:10px; background:rgba(23,32,51,.55); border:1px solid var(--line); }
+  .back { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:9px; background:rgba(17,24,39,.78); border:1px solid var(--line); color:var(--muted); font-size:12px; text-decoration:none; transition:.15s; }
+  .back:hover { color:var(--text); border-color:rgba(167,139,250,.5); box-shadow:0 0 16px rgba(124,92,255,.16); }
+  .search { position:relative; margin-left:auto; }
+  .search input { width:clamp(150px,22vw,250px); padding:9px 12px 9px 34px; border-radius:10px; background:rgba(17,24,39,.78); border:1px solid var(--line); color:var(--text); font-size:13px; outline:none; transition:border-color .15s,box-shadow .15s; }
+  .search input:focus { border-color:rgba(167,139,250,.6); box-shadow:0 0 0 3px rgba(167,139,250,.14),0 0 22px rgba(124,92,255,.18); }
+  .search svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); }
+  .search .hint { position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:10px; color:var(--muted); }
+  .controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .mode { display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:rgba(17,24,39,.78); }
+  .mbtn { border:0; background:transparent; color:var(--muted); padding:8px 11px; font-size:12px; cursor:pointer; }
+  .mbtn:hover { color:var(--text); }
+  .mbtn.active { background:linear-gradient(180deg,#6d5ae6,#4c3bb0); color:#fff; font-weight:600; }
+  .sel { padding:8px 9px; border-radius:9px; background:rgba(17,24,39,.8); border:1px solid var(--line); color:var(--text); font-size:12px; max-width:170px; outline:none; }
+  .sel:focus { border-color:rgba(167,139,250,.6); }
+  .seg { display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:9px; background:rgba(17,24,39,.78); border:1px solid var(--line); font-size:11.5px; color:var(--muted); cursor:pointer; user-select:none; }
+  .seg:hover { color:var(--text); border-color:rgba(167,139,250,.45); }
+  .seg input { accent-color:var(--accent); width:13px; height:13px; margin:0; }
+  button.btn { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:9px; background:rgba(17,24,39,.78); border:1px solid var(--line); color:var(--text); font-size:12px; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s,transform .15s; }
+  button.btn:hover { border-color:rgba(167,139,250,.45); background:var(--surface2); box-shadow:0 0 16px rgba(124,92,255,.12); }
+  button.btn:active,.seg:active { transform:translateY(1px); }
+  button.btn.toggle.on { border-color:rgba(103,232,249,.55); color:#dffaff; box-shadow:0 0 14px rgba(34,211,238,.18); }
+  .seg:focus-within,button.btn:focus-visible,.search input:focus-visible,.back:focus-visible,.mbtn:focus-visible,.sel:focus-visible,.tlchip:focus-visible,.neighbor:focus-visible { outline:2px solid rgba(167,139,250,.75); outline-offset:2px; }
+  main { position:relative; flex:1; min-height:0; }
+  canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:none; position:relative; z-index:0; }
+  canvas.grabbing { cursor:grabbing; }
+  main::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1; background:radial-gradient(85% 70% at 50% 45%,transparent 55%,rgba(4,6,12,.55) 100%); }
+  .side { position:absolute; top:14px; left:14px; width:220px; z-index:3; padding:12px 13px; border-radius:13px; background:rgba(11,16,32,.78); border:1px solid var(--line); backdrop-filter:blur(12px) saturate(1.2); display:none; flex-direction:column; gap:8px; font-size:11.5px; color:var(--muted); box-shadow:0 12px 32px rgba(0,0,0,.3); }
+  .side.open { display:flex; }
+  .side h2 { margin:0; font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); font-weight:650; }
+  .ctl { display:grid; grid-template-columns:1fr auto; gap:2px 8px; align-items:center; }
+  .ctl label { grid-column:1/-1; font-size:11px; color:var(--muted); }
+  .ctl input[type=range] { width:100%; accent-color:var(--accent); grid-column:1/2; }
+  .ctl .val { font-size:11px; color:var(--text); min-width:22px; text-align:right; }
+  .sstatus { margin:2px 0 0; font-size:10.5px; color:var(--muted); }
+  .taglens { position:absolute; left:14px; bottom:14px; z-index:2; display:flex; align-items:center; gap:8px; max-width:min(64vw,780px); padding:8px 10px; border-radius:12px; background:rgba(11,16,32,.74); border:1px solid var(--line); backdrop-filter:blur(12px) saturate(1.2); overflow:hidden; box-shadow:0 12px 32px rgba(0,0,0,.3); }
+  .tl-title { font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:var(--teal); font-weight:650; white-space:nowrap; }
+  .tl-chips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px; }
+  .tl-chips::-webkit-scrollbar { display:none; }
+  .tlchip { border:1px solid var(--line); background:rgba(23,32,51,.8); color:var(--muted); font-size:11px; padding:4px 9px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .tlchip:hover { color:var(--text); border-color:rgba(45,212,191,.4); }
+  .tlchip.active { color:#06251f; background:linear-gradient(180deg,#5eead4,#2dd4bf); border-color:transparent; font-weight:650; }
+  .legend { position:absolute; right:14px; bottom:14px; z-index:2; display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:11px; background:rgba(11,16,32,.72); border:1px solid var(--line); backdrop-filter:blur(12px) saturate(1.2); font-size:11px; color:var(--muted); box-shadow:0 12px 32px rgba(0,0,0,.3); }
+  .legend .row { display:flex; align-items:center; gap:7px; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; }
+  .dot.note { background:radial-gradient(circle at 35% 30%,#ede9fe,#a78bfa 55%,#4c3bb0); box-shadow:0 0 8px rgba(167,139,250,.7); }
+  .dot.tag { background:radial-gradient(circle at 35% 30%,#ccfbf1,#2dd4bf 60%,#0f766e); box-shadow:0 0 8px rgba(45,212,191,.55); }
+  .dot.ghost { background:transparent; border:1px dashed var(--ghost); box-shadow:none; }
+  .panel { position:absolute; top:0; right:0; height:100%; width:min(430px,94vw); background:linear-gradient(180deg,rgba(17,24,39,.97),rgba(11,16,32,.98)); border-left:1px solid var(--line); box-shadow:-24px 0 70px rgba(2,4,10,.6); transform:translateX(102%); transition:transform .28s cubic-bezier(.4,0,.2,1); display:flex; flex-direction:column; z-index:6; }
+  .panel.open { transform:none; }
+  .panel-head { flex:none; padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+  .panel-head .top { display:flex; align-items:flex-start; gap:10px; }
+  .panel-head h2 { margin:0; font-size:18px; font-weight:650; line-height:1.25; word-break:break-word; }
+  .panel-head .close { margin-left:auto; flex:none; width:30px; height:30px; border-radius:8px; background:var(--surface); border:1px solid var(--line); color:var(--muted); cursor:pointer; font-size:16px; }
+  .panel-head .close:hover { color:var(--text); }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { padding:3px 9px; border-radius:999px; background:rgba(23,32,51,.85); border:1px solid var(--line); font-size:10.5px; color:var(--muted); }
+  .chip.folder { color:var(--accent); border-color:rgba(167,139,250,.28); }
+  .chip.tag { color:var(--teal); border-color:rgba(45,212,191,.25); }
+  .focusbar { display:flex; align-items:center; gap:6px; margin-top:10px; font-size:11px; color:var(--muted); }
+  .focusbar[hidden] { display:none; }
+  .focusbar button { border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:11px; padding:4px 9px; border-radius:999px; cursor:pointer; }
+  .focusbar button.active { color:#0b1020; background:linear-gradient(180deg,#c4b5fd,#a78bfa); border-color:transparent; font-weight:650; }
+  .panel-body { flex:1; overflow:auto; padding:16px 18px 28px; }
+  .panel-body::-webkit-scrollbar { width:9px; }
+  .panel-body::-webkit-scrollbar-thumb { background:#312a44; border-radius:8px; }
+  .md { font-size:13.5px; line-height:1.62; color:#d9d4e6; overflow-wrap:anywhere; }
+  .md h1,.md h2,.md h3,.md h4 { color:#fff; line-height:1.25; margin:1.1em 0 .45em; font-weight:650; }
+  .md h1 { font-size:20px; } .md h2 { font-size:17px; } .md h3 { font-size:15px; } .md h4 { font-size:13.5px; }
+  .md p { margin:.6em 0; } .md ul { margin:.4em 0; padding-left:1.25em; } .md li { margin:.18em 0; }
+  .md code { background:#241d35; border:1px solid var(--line); padding:1px 5px; border-radius:5px; font-size:12px; }
+  .md pre { background:#0d0a16; border:1px solid var(--line); border-radius:9px; padding:11px 13px; overflow:auto; font-size:12px; }
+  .md pre code { background:none; border:0; padding:0; }
+  .md blockquote { margin:.6em 0; padding:.2em .9em; border-left:3px solid var(--accent); color:var(--muted); }
+  .md a.wl { color:var(--accent); text-decoration:none; border-bottom:1px dashed rgba(167,139,250,.5); cursor:pointer; }
+  .md a.wl:hover { background:rgba(167,139,250,.12); }
+  .md a.wl.broken { color:var(--ghost); border-bottom-style:dotted; }
+  .empty { color:var(--muted); font-size:13px; }
+  .neighbors { margin-top:18px; border-top:1px solid var(--line); padding-top:14px; }
+  .neighbors h3 { margin:0 0 9px; font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+  .nlist { display:flex; flex-direction:column; gap:5px; }
+  .neighbor { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:7px 9px; border-radius:9px; background:rgba(23,32,51,.6); border:1px solid var(--line); color:var(--text); font-size:12.5px; cursor:pointer; }
+  .neighbor:hover { border-color:rgba(167,139,250,.5); background:rgba(31,41,66,.85); }
+  .ndot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--accent); }
+  .neighbor.tag .ndot { background:var(--teal); }
+  .neighbor.ghost .ndot { background:transparent; border:1px dashed var(--ghost); }
+  .ntitle { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+  .ntype { color:var(--muted); font-size:10px; flex:none; }
+  .nempty { color:var(--muted); font-size:12px; }
+  .toast { position:absolute; left:50%; bottom:18px; transform:translateX(-50%) translateY(10px); padding:8px 14px; border-radius:10px; background:rgba(17,24,39,.96); border:1px solid var(--line); box-shadow:0 12px 32px rgba(0,0,0,.4); font-size:12px; color:var(--text); opacity:0; pointer-events:none; transition:.25s; z-index:8; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (max-width:760px) {
+    header { padding:10px 12px; gap:8px; } .stats { display:none; } .brand p { display:none; }
+    .search { margin-left:0; order:9; width:100%; } .search input { width:100%; }
+    .legend,.taglens { display:none; }
+    .side { top:auto; bottom:12px; left:12px; width:185px; max-height:52vh; overflow:auto; }
   }
 </style>
 </head>
@@ -147,17 +133,38 @@
   <div class="stats" id="stats"></div>
   <div class="search">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="q" type="search" placeholder="Buscar nota…" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Buscar nota…" autocomplete="off" spellcheck="false" aria-label="Buscar nota">
     <span class="hint" id="qhint"></span>
   </div>
   <div class="controls">
+    <div class="mode" role="group" aria-label="Modo de vista">
+      <button type="button" class="mbtn active" data-mode="3d" aria-pressed="true">Universo</button>
+      <button type="button" class="mbtn" data-mode="2d" aria-pressed="false">Cerebro</button>
+    </div>
+    <select id="agent" class="sel" title="Vista por agente o servicio" aria-label="Vista por agente o servicio"></select>
+    <button type="button" class="btn toggle on" id="cine" aria-pressed="true" title="Cámara cinematográfica">Cámara</button>
+    <button type="button" class="btn" id="btnPhys" aria-expanded="true" title="Controles de física">Física</button>
     <label class="seg" title="Mostrar etiquetas como nodos"><input type="checkbox" id="showTags"> Etiquetas</label>
     <label class="seg" title="Mostrar enlaces a notas inexistentes"><input type="checkbox" id="showGhosts" checked> Rotos</label>
-    <button class="btn" id="fit" title="Encajar vista">Encajar</button>
+    <button type="button" class="btn" id="fit" title="Encajar vista">Encajar</button>
   </div>
 </header>
 <main>
   <canvas id="cv"></canvas>
+  <aside class="side open" id="physPanel" aria-label="Controles de física">
+    <h2>Física</h2>
+    <div class="ctl"><label for="sRep">Repulsión</label><input id="sRep" type="range" min="0" max="100" value="50"><span></span></div>
+    <div class="ctl"><label for="sDist">Distancia</label><input id="sDist" type="range" min="0" max="100" value="50"><span></span></div>
+    <div class="ctl"><label for="sGrav">Gravedad</label><input id="sGrav" type="range" min="0" max="100" value="50"><span></span></div>
+    <div class="ctl"><label for="sSpiral">Espiral</label><input id="sSpiral" type="range" min="0" max="100" value="35"><span></span></div>
+    <h2>Hubs</h2>
+    <div class="ctl"><label for="sHubs">Hubs visibles</label><input id="sHubs" type="range" min="5" max="50" value="18"><span class="val" id="hubsVal">18</span></div>
+    <p class="sstatus" id="simStatus">Universo 3D</p>
+  </aside>
+  <div class="taglens" id="taglens" aria-label="Tag Lens">
+    <span class="tl-title">Tag Lens</span>
+    <div class="tl-chips" id="tlChips"></div>
+  </div>
   <div class="legend">
     <div class="row"><span class="dot note"></span> Nota</div>
     <div class="row"><span class="dot tag"></span> Etiqueta</div>
@@ -167,11 +174,20 @@
     <div class="panel-head">
       <div class="top">
         <h2 id="ptitle">—</h2>
-        <button class="close" id="pclose" aria-label="Cerrar">✕</button>
+        <button type="button" class="close" id="pclose" aria-label="Cerrar">✕</button>
       </div>
       <div class="meta" id="pmeta"></div>
+      <div class="focusbar" id="focusbar" hidden>
+        <span>Foco</span>
+        <button type="button" data-hops="1">1 salto</button>
+        <button type="button" data-hops="2">2 saltos</button>
+        <button type="button" data-hops="0" class="active">Todo</button>
+      </div>
     </div>
-    <div class="panel-body"><div class="md" id="pbody"></div></div>
+    <div class="panel-body">
+      <div class="md" id="pbody"></div>
+      <div class="neighbors" id="pneighbors"></div>
+    </div>
   </aside>
   <div class="toast" id="toast"></div>
 </main>
@@ -187,339 +203,786 @@ const DATA = /*__GRAPH_DATA__*/null;
   const ptitle = document.getElementById("ptitle");
   const pmeta = document.getElementById("pmeta");
   const pbody = document.getElementById("pbody");
+  const pneighbors = document.getElementById("pneighbors");
+  const focusbar = document.getElementById("focusbar");
   const toastEl = document.getElementById("toast");
   const q = document.getElementById("q");
   const qhint = document.getElementById("qhint");
+  const genEl = document.getElementById("gen");
+  const statsEl = document.getElementById("stats");
+  const agentSel = document.getElementById("agent");
+  const simStatus = document.getElementById("simStatus");
+  const hubsInput = document.getElementById("sHubs");
+  const hubsVal = document.getElementById("hubsVal");
+  const sRep = document.getElementById("sRep"), sDist = document.getElementById("sDist"),
+        sGrav = document.getElementById("sGrav"), sSpiral = document.getElementById("sSpiral");
+  const phys = { rep: 0.5, dist: 0.5, grav: 0.5, spiral: 0.35 };
 
-  const nodes = DATA.nodes.map(n => Object.assign({}, n, { x: 0, y: 0, vx: 0, vy: 0, r: 0 }));
+  const nodes = DATA.nodes.map(n => Object.assign({}, n, { x: 0, y: 0, z: 0, vx: 0, vy: 0, r2d: 3, r3d: 2, bA: 0, bR: 0.5, bY: 0 }));
   const index = new Map(nodes.map((n, i) => [n.id, i]));
-  const byTitle = new Map();
-  const byTitleFold = new Map();
-  function fold(s){ return s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
-  for (const n of nodes) {
-    if (n.type === "note") { byTitle.set(n.title.toLowerCase(), n.id); byTitleFold.set(fold(n.title), n.id); }
-  }
+  const byTitle = new Map(), byTitleFold = new Map();
+  function fold(s) { return String(s == null ? "" : s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
   const links = DATA.links
     .map(l => ({ s: index.get(l.s), t: index.get(l.t), w: l.w, type: l.type }))
     .filter(l => l.s !== undefined && l.t !== undefined);
-
   const adj = nodes.map(() => []);
   for (const l of links) { adj[l.s].push(l.t); adj[l.t].push(l.s); }
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (n.type === "note") {
+      byTitle.set(n.title.toLowerCase(), n.id);
+      byTitleFold.set(fold(n.title), n.id);
+      n._tf = new Set((n.tags || []).map(fold));
+    } else n._tf = new Set();
+  }
+  const simIdx = [];
+  for (let i = 0; i < nodes.length; i++) if (nodes[i].type !== "tag") simIdx.push(i);
 
-  // stats
+  // Vista por agente/servicio: solo etiquetas y título (nunca el contenido).
+  const AGENTS = [
+    { id: "todos", label: "Todo el cerebro", short: "todo", tags: [], words: [] },
+    { id: "jarvis", label: "JARVIS · voz y orbe", short: "JARVIS",
+      tags: ["jarvis","orbe","voz","stt","tts","voice","hey-jarvis","jarvis-voice","jarvisservice","openjarvis","altavoz","asistente-de-voz","jarvis_satellitepy"],
+      words: ["jarvis","orbe","voz","microfono","wake word","bridge","stt","tts"] },
+    { id: "hermes", label: "Hermes · automatización", short: "Hermes",
+      tags: ["hermes","whatsapp","automatizacion","telegram","inbox"],
+      words: ["hermes","whatsapp","telegram","inbox","automatiz"] },
+    { id: "opencode", label: "OpenCode · agentes y MCP", short: "OpenCode",
+      tags: ["opencode","mcp","agente","agentes","skill","herramientas"],
+      words: ["opencode","mcp","agente","skill"] },
+    { id: "mikareno", label: "Mikareno · colegio y agenda", short: "Mikareno",
+      tags: ["mikareno","horario","calendario","examen","tareas","alamos"],
+      words: ["mikareno","horario","calendario","examen","tarea","alamos"] },
+    { id: "estudio", label: "Estudio · académico y MUN", short: "Estudio",
+      tags: ["estudio","alamos","examen","tareas","temarios","10mo","mun","diplomacia","apuntes","academico"],
+      words: ["estudio","examen","tarea","temario","mun","alamos","apunte","academic","position paper","delegad"] },
+    { id: "personal", label: "Personal · vida y celular", short: "Personal",
+      tags: ["personal","celular","musica","juegos","documentos","respaldo","archivo","preferencias"],
+      words: ["personal","celular","musica","juego","documento","preferencia","familia","amigo"] },
+    { id: "proyectos", label: "Proyectos · styp y CyberHex", short: "Proyectos",
+      tags: ["proyectos","cyberhex","styp","codigo","desarrollo"],
+      words: ["proyecto","cyberhex","styp","codigo"] },
+    { id: "nova", label: "Nova · UI y notas", short: "Nova",
+      tags: ["nova","ui","notas","styp","grafo","diseno"],
+      words: ["nova","styp","interfaz","grafo","dashboard"] }
+  ];
+  const FOLDED_AGENTS = AGENTS.map(a => ({ id: a.id, tagSet: new Set(a.tags.map(fold)), words: a.words.map(fold) }));
+  for (const a of AGENTS) {
+    const opt = document.createElement("option");
+    opt.value = a.id; opt.textContent = a.label; agentSel.appendChild(opt);
+  }
+
+  // Stats
   const s = DATA.stats;
-  document.getElementById("gen").textContent = "grafo de notas · " + DATA.generated;
-  document.getElementById("stats").innerHTML =
+  statsEl.innerHTML =
     `<div class="stat"><b>${s.notes}</b><span>notas</span></div>` +
     `<div class="stat"><b>${s.links}</b><span>enlaces</span></div>` +
     `<div class="stat"><b>${s.tags}</b><span>etiquetas</span></div>` +
     `<div class="stat"><b>${s.ghosts}</b><span>rotos</span></div>`;
 
-  const W = () => canvas.clientWidth;
-  const H = () => canvas.clientHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let view = { x: 0, y: 0, k: 1 };
-  let hovered = -1, selected = -1, dragging = -1;
-  let showTags = false, showGhosts = true;
-  let matches = null;
-  let alpha = 1;
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W() * dpr);
-    canvas.height = Math.round(H() * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener("resize", () => { resize(); });
-
-  function seed() {
-    const N = nodes.length;
-    const R = 180 + N * 4;
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * Math.PI * 2 + (i % 3) * 0.3;
-      const rr = R * (0.45 + 0.55 * ((i * 2654435761) % 1000) / 1000);
-      nodes[i].x = Math.cos(a) * rr;
-      nodes[i].y = Math.sin(a) * rr;
-      nodes[i].vx = 0; nodes[i].vy = 0;
-      const deg = nodes[i].degree || 0;
-      nodes[i].r = 5 + Math.sqrt(deg) * 2.1 + (nodes[i].type === "note" ? 1.5 : 0);
+  // Radios (2D y 3D) y paleta estable por etiqueta principal.
+  const RSCALE = EMBED ? 0.82 : 1;
+  const PALETTES = [
+    { base: "#a78bfa", hi: "#f1ecff", glow: "167,139,250" },
+    { base: "#67e8f9", hi: "#ecfeff", glow: "103,232,249" },
+    { base: "#f0abfc", hi: "#fdf0ff", glow: "240,171,252" },
+    { base: "#93c5fd", hi: "#eff6ff", glow: "147,197,253" },
+    { base: "#fcd34d", hi: "#fffbeb", glow: "252,211,77" },
+    { base: "#6ee7b7", hi: "#ecfdf5", glow: "110,231,183" }
+  ];
+  const TAG_PAL = { base: "#2dd4bf", hi: "#ccfbf1", glow: "45,212,191" };
+  const GHOST_PAL = { base: "#64719a", hi: "#c7d0e8", glow: "120,136,180" };
+  const palCache = new Array(nodes.length);
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const deg = Math.min(n.degree || 0, 120);
+    if (n.type === "tag") {
+      const td = Math.min(n.degree || 1, 30);
+      n.r2d = (2.0 + Math.sqrt(td) * 0.8) * RSCALE;
+      n.r3d = (1.7 + Math.sqrt(td) * 0.5) * RSCALE;
+      palCache[i] = TAG_PAL;
+    } else if (n.type === "ghost") {
+      n.r2d = 2.8 * RSCALE; n.r3d = 2.0 * RSCALE;
+      palCache[i] = GHOST_PAL;
+    } else {
+      n.r2d = (2.4 + Math.sqrt(deg) * 1.25 + 0.8) * RSCALE;
+      n.r3d = (1.45 + Math.sqrt(deg) * 0.68 + 0.45) * RSCALE;
+      let h = 0; const f = (n.tags && n.tags[0]) || n.title || "nota";
+      for (let k = 0; k < f.length; k++) h = (h * 31 + f.charCodeAt(k)) & 0xffff;
+      palCache[i] = PALETTES[h % PALETTES.length];
     }
   }
+  function hash01(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 100000) / 100000;
+  }
+  function initBases() {
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const h1 = hash01(n.id + "a"), h2 = hash01(n.id + "r"), h3 = hash01(n.id + "y");
+      let rr = 0.14 + 0.86 * Math.sqrt(h2);
+      if (n.type === "note") {
+        const pull = 1 / (1 + 0.03 * Math.min(n.degree || 0, 60));
+        rr = Math.max(0.08, rr * pull);
+        const tg = (n.tags && n.tags[0]) || n.title;
+        n.bA = hash01("t:" + tg) * Math.PI * 2 + h1 * 1.6 - 0.8;
+      } else {
+        n.bA = h1 * Math.PI * 2;
+      }
+      n.bR = rr; n.bY = (h3 - 0.5) * 2;
+    }
+  }
+  // --- estado de vista ---
+  let mode = "3d";
+  let yaw = 0.55, pitch = 0.32, zoom3D = 1;
+  const CAM_DIST = 1500, FOCAL = 1200, R3 = 560;
+  let camTarget = { x: 0, y: 0, z: 0 };
+  let camCur = { x: 0, y: 0, z: 0 };
+  let cineOn = true;
+  let selected = -1, hovered = -1, dragging = -1, rotating = false, panning = false, pendingHit = -1, pointerId = null;
+  let downPos = null, lastPX = 0, lastPY = 0, moved = false;
+  let showTags = false, showGhosts = true;
+  let agentId = "todos", agentSet = null, agentNoteCount = 0;
+  let lensTag = null, lensSet = null;
+  let focusHops = 0, focusSet = null;
+  let hubSet = new Set();
+  const hubsSorted = nodes.map((n, i) => i).filter(i => nodes[i].type === "note").sort((a, b) => (nodes[b].degree || 0) - (nodes[a].degree || 0));
+  let matches = null;
+  let layout2Dready = false, simBudget = 0, userAdjusted2D = false;
+  let fitted = false;
+  let openHash = location.hash.replace(/^#/, "").length > 1;
+  const view = { x: 0, y: 0, k: 1 };
 
-  function step() {
-    const n = nodes.length;
-    const K = 130;            // distancia ideal entre nodos
-    const REP = 0.02;         // repulsión k^2/d
-    const ATT = 0.0022;       // atracción d^2/k
-    const CENTER = 0.05;
-    const DAMP = 0.8, MAXV = 18;
-    // repulsión entre todos los pares
-    for (let i = 0; i < n; i++) {
-      const a = nodes[i];
-      for (let j = i + 1; j < n; j++) {
-        const b = nodes[j];
-        let dx = a.x - b.x, dy = a.y - b.y;
-        let d2 = dx * dx + dy * dy;
-        if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
-        const d = Math.sqrt(d2);
-        const f = (K * K / d) * REP;
-        const ux = dx / d, uy = dy / d;
-        a.vx += ux * f; a.vy += uy * f;
-        b.vx -= ux * f; b.vy -= uy * f;
+  function updateHeader() {
+    const def = AGENTS.find(a => a.id === agentId) || AGENTS[0];
+    let txt = "grafo de notas · " + DATA.generated;
+    if (agentId !== "todos" && agentSet) txt += " · " + def.short + " (" + agentNoteCount + " notas)";
+    genEl.textContent = txt;
+  }
+  function updateStatus() {
+    if (!simStatus) return;
+    let t = mode === "3d" ? "Universo 3D" : (simBudget > 0 ? "Cerebro 2D · acomodando…" : "Cerebro 2D · estable");
+    if (focusHops > 0 && selected >= 0) t += " · foco " + focusHops;
+    if (lensTag) t += " · #" + lensTag;
+    simStatus.textContent = t;
+  }
+
+  function computeAgentSet() {
+    const def = AGENTS.find(a => a.id === agentId) || AGENTS[0];
+    if (def.id === "todos") { agentSet = null; agentNoteCount = 0; updateHeader(); return; }
+    const fdef = FOLDED_AGENTS.find(a => a.id === agentId);
+    const match = new Uint8Array(nodes.length);
+    let count = 0;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.type !== "note") continue;
+      let ok = false;
+      for (const t of n._tf) if (fdef.tagSet.has(t)) { ok = true; break; }
+      if (!ok) { const ft = fold(n.title); for (const w of fdef.words) if (ft.includes(w)) { ok = true; break; } }
+      if (ok) { match[i] = 1; count++; }
+    }
+    const set = new Set();
+    for (let i = 0; i < nodes.length; i++) {
+      if (match[i]) {
+        set.add(i);
+        for (const j of adj[i]) if (nodes[j].type !== "note") set.add(j);
       }
     }
-    // atracción por enlaces
-    for (const l of links) {
+    agentSet = set; agentNoteCount = count;
+    updateHeader();
+  }
+  function computeHubs() {
+    const N = Math.max(5, Math.min(50, parseInt(hubsInput.value, 10) || 18));
+    hubSet = new Set();
+    for (const i of hubsSorted) {
+      if (hubSet.size >= N) break;
+      if (agentSet && !agentSet.has(i)) continue;
+      hubSet.add(i);
+    }
+    hubsVal.textContent = String(N);
+  }
+  function computeLensSet() {
+    if (!lensTag) { lensSet = null; return; }
+    const s2 = new Set();
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.type === "note") { if (n._tf.has(lensTag)) s2.add(i); }
+      else if (n.type === "tag" && fold(n.title) === lensTag) s2.add(i);
+    }
+    lensSet = s2;
+  }
+  function computeFocus() {
+    focusSet = null;
+    if (selected < 0 || focusHops <= 0) return;
+    const set = new Set([selected]);
+    let frontier = [selected];
+    for (let d = 0; d < focusHops; d++) {
+      const next = [];
+      for (const u of frontier) for (const v of adj[u]) if (!set.has(v)) { set.add(v); next.push(v); }
+      frontier = next;
+    }
+    focusSet = set;
+  }
+  function typeVisible(n) {
+    if (n.type === "tag") return showTags;
+    if (n.type === "ghost") return showGhosts;
+    return true;
+  }
+  function nodeShown(i) {
+    if (i === selected) return true;
+    const n = nodes[i];
+    if (!typeVisible(n)) return false;
+    return !agentSet || agentSet.has(i);
+  }
+  function activeSet() {
+    if (focusHops > 0 && selected >= 0 && focusSet) return focusSet;
+    if (selected < 0 && hovered < 0) return null;
+    const id = selected >= 0 ? selected : hovered;
+    const set = new Set([id]);
+    for (const j of adj[id]) set.add(j);
+    return set;
+  }
+  function dimFor(i, active) {
+    if (i === selected || i === hovered) return 1;
+    if (focusHops > 0 && focusSet) {
+      if (!focusSet.has(i)) return 0.055;
+      if (lensSet && !lensSet.has(i)) return 0.14;
+      return 1;
+    }
+    let d = 1;
+    if (active && !active.has(i)) d *= 0.14;
+    if (lensSet && !lensSet.has(i)) d *= 0.12;
+    return d;
+  }
+
+  // --- Tag Lens: top-12 por frecuencia ---
+  const tagCounts = new Map();
+  for (const n of nodes) if (n.type === "note") for (const t of (n.tags || [])) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+  const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(e => e[0]);
+  const tlChips = document.getElementById("tlChips");
+  for (const tag of topTags) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tlchip"; b.dataset.tag = tag; b.textContent = "#" + tag;
+    b.title = tagCounts.get(tag) + " notas";
+    tlChips.appendChild(b);
+  }
+  tlChips.addEventListener("click", e => {
+    const b = e.target.closest(".tlchip"); if (!b) return;
+    const tag = b.dataset.tag;
+    lensTag = lensTag === tag ? null : tag;
+    for (const c of tlChips.querySelectorAll(".tlchip")) c.classList.toggle("active", c.dataset.tag === lensTag);
+    computeLensSet();
+    updateStatus();
+  });
+
+  // --- física 3D (O(n + E), sin n²) ---
+  function apply3D() {
+    const rep = 0.5 + phys.rep * 1.4;
+    const grav = 1.15 - phys.grav * 0.6;
+    const dist = 0.65 + phys.dist * 0.7;
+    const twist = phys.spiral * 3.0;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.type === "tag") continue;
+      const rn = Math.min(1.1, n.bR * Math.pow(rep, 0.5) * Math.pow(grav, 0.9) * dist);
+      const ang = n.bA + twist * rn;
+      n.x = Math.cos(ang) * rn * R3;
+      n.z = Math.sin(ang) * rn * R3;
+      n.y = n.bY * R3 * (0.30 + 0.22 * (1 - rn)) * (0.8 + phys.dist * 0.4);
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.type !== "tag") continue;
+      let x = 0, y = 0, z = 0, c = 0;
+      for (const j of adj[i]) { const m = nodes[j]; if (m.type === "note") { x += m.x; y += m.y; z += m.z; c++; } }
+      if (c) { n.x = x / c; n.y = y / c; n.z = z / c; }
+      else { const a = n.bA, r = 0.5 * R3; n.x = Math.cos(a) * r; n.y = 0; n.z = Math.sin(a) * r; }
+    }
+  }
+  // --- física 2D (perezosa, 1 paso por frame) ---
+  function placeTags2D() {
+    for (let i = 0; i < nodes.length; i++) {
+      const t = nodes[i];
+      if (t.type !== "tag") continue;
+      let x = 0, y = 0, c = 0;
+      for (const j of adj[i]) { const m = nodes[j]; if (m.type === "note") { x += m.x; y += m.y; c++; } }
+      if (c) { t.x = x / c; t.y = y / c; }
+    }
+  }
+  // Árbol cuaternario reutilizado por el Barnes-Hut 2D.
+  const SIMN = simIdx.length;
+  const QCAP = Math.max(64, SIMN * 12 + 64);
+  const qcx = new Float64Array(QCAP), qcy = new Float64Array(QCAP), qsz = new Float64Array(QCAP);
+  const qmass = new Int32Array(QCAP), qsx = new Float64Array(QCAP), qsy = new Float64Array(QCAP);
+  const qpart = new Int32Array(QCAP), qch = new Int32Array(QCAP * 4), qstack = new Int32Array(QCAP);
+  let qUsed = 0;
+  function qNew(cx, cy, s) {
+    const i = qUsed++;
+    qcx[i] = cx; qcy[i] = cy; qsz[i] = s;
+    qmass[i] = 0; qsx[i] = 0; qsy[i] = 0; qpart[i] = -1;
+    const o = i * 4; qch[o] = qch[o + 1] = qch[o + 2] = qch[o + 3] = -1;
+    return i;
+  }
+  function qInsert(qi, p, x, y, depth) {
+    qmass[qi]++; qsx[qi] += x; qsy[qi] += y;
+    const o = qi * 4;
+    if (qch[o] === -1) {
+      const cur = qpart[qi];
+      if (cur === -1 || depth >= 20 || qUsed + 4 >= QCAP) { if (cur === -1) qpart[qi] = p; return; }
+      const cx = qcx[qi], cy = qcy[qi], h = qsz[qi] * 0.5;
+      for (let k = 0; k < 4; k++) qch[o + k] = qNew(cx + ((k & 1) ? h : -h) * 0.5, cy + ((k & 2) ? h : -h) * 0.5, h);
+      qpart[qi] = -1;
+      const cm = nodes[simIdx[cur]];
+      const ck = (cm.x >= cx ? 1 : 0) + (cm.y >= cy ? 2 : 0);
+      qInsert(qch[o + ck], cur, cm.x, cm.y, depth + 1);
+      const pk = (x >= cx ? 1 : 0) + (y >= cy ? 2 : 0);
+      qInsert(qch[o + pk], p, x, y, depth + 1);
+      return;
+    }
+    const k = (x >= qcx[qi] ? 1 : 0) + (y >= qcy[qi] ? 2 : 0);
+    qInsert(qch[o + k], p, x, y, depth + 1);
+  }
+  function seed2D() {
+    // Mismo sembrado ancho que el motor v5: de ahí sale la constelación.
+    const n = Math.max(1, nodes.length), R = 180 + n * 4;
+    for (let i = 0; i < n; i++) {
+      const p = nodes[i];
+      if (p.type === "tag") continue;
+      const a = (i / n) * Math.PI * 2 + (i % 3) * 0.3;
+      const rr = R * (0.45 + 0.55 * hash01(p.id));
+      p.x = Math.cos(a) * rr; p.y = Math.sin(a) * rr;
+      p.vx = 0; p.vy = 0;
+    }
+    placeTags2D();
+  }
+  function step2D() {
+    const K = 78 + phys.dist * 180;
+    const REP = 0.006 + phys.rep * 0.048;
+    const CENTER = 0.008 + phys.grav * 0.06;
+    const TWIST = phys.spiral * 0.015;
+    const C = K * K * REP;
+    const DAMP = 0.8, MAXV = 18, THETA2 = 0.64;
+    let maxAbs = 1;
+    for (let a = 0; a < SIMN; a++) {
+      const p = nodes[simIdx[a]];
+      const ax = Math.abs(p.x), ay = Math.abs(p.y);
+      if (ax > maxAbs) maxAbs = ax;
+      if (ay > maxAbs) maxAbs = ay;
+    }
+    qUsed = 0;
+    const root = qNew(0, 0, maxAbs * 1.05 + 8);
+    for (let a = 0; a < SIMN; a++) {
+      const p = nodes[simIdx[a]];
+      qInsert(root, simIdx[a], p.x, p.y, 0);
+    }
+    for (let a = 0; a < SIMN; a++) {
+      const idx = simIdx[a], p = nodes[idx];
+      let fx = 0, fy = 0, sp = 1;
+      qstack[0] = root;
+      while (sp > 0) {
+        const qi = qstack[--sp];
+        const m = qmass[qi];
+        if (!m) continue;
+        const cx = qsx[qi] / m, cy = qsy[qi] / m;
+        const dx = p.x - cx, dy = p.y - cy;
+        let d2 = dx * dx + dy * dy;
+        const sz = qsz[qi], o = qi * 4;
+        const leaf = qch[o] === -1;
+        const contains = Math.abs(p.x - qcx[qi]) <= sz && Math.abs(p.y - qcy[qi]) <= sz;
+        if (leaf || (!contains && d2 > 0 && sz * sz < THETA2 * d2)) {
+          if (leaf && m === 1 && qpart[qi] === idx) continue;
+          if (d2 < 4) d2 = 4;
+          const inv = C * m / d2;
+          fx += dx * inv; fy += dy * inv;
+        } else {
+          qstack[sp++] = qch[o]; qstack[sp++] = qch[o + 1];
+          qstack[sp++] = qch[o + 2]; qstack[sp++] = qch[o + 3];
+        }
+      }
+      p.vx += fx; p.vy += fy;
+    }
+    for (let li = 0; li < links.length; li++) {
+      const l = links[li];
       const a = nodes[l.s], b = nodes[l.t];
+      if (a.type === "tag" || b.type === "tag") continue;
       const dx = b.x - a.x, dy = b.y - a.y;
       const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
-      const f = (d * d / K) * ATT;
+      const f = (d * d / K) * 0.0015;
       const ux = dx / d, uy = dy / d;
       a.vx += ux * f; a.vy += uy * f;
       b.vx -= ux * f; b.vy -= uy * f;
     }
-    // centrado suave + amortiguación
-    for (const p of nodes) {
+    for (let a = 0; a < SIMN; a++) {
+      const p = nodes[simIdx[a]];
       p.vx -= p.x * CENTER; p.vy -= p.y * CENTER;
+      if (TWIST) { p.vx -= p.y * TWIST; p.vy += p.x * TWIST; }
       p.vx *= DAMP; p.vy *= DAMP;
       const sp = Math.hypot(p.vx, p.vy);
       if (sp > MAXV) { p.vx = p.vx / sp * MAXV; p.vy = p.vy / sp * MAXV; }
       p.x += p.vx; p.y += p.vy;
     }
   }
-
-  function settle(steps) { for (let i = 0; i < steps; i++) step(); }
-
-  // Reparte el layout en elipse según el aspecto del recuadro: círculo en
-  // vistas cuadradas, constelación ancha en el panel incrustado.
-  function normalizeLayout() {
-    const vis = nodes.filter(visible);
-    if (!vis.length) return;
+  // Reparte el resultado en elipse según el aspecto del lienzo (como el v5).
+  function normalize2D() {
+    const list = [];
+    for (let a = 0; a < SIMN; a++) {
+      const p = nodes[simIdx[a]];
+      if (p.type === "ghost" && !showGhosts) continue;
+      list.push(p);
+    }
+    if (!list.length) return;
     let cx = 0, cy = 0;
-    for (const p of vis) { cx += p.x; cy += p.y; }
-    cx /= vis.length; cy /= vis.length;
-    const rs = vis.map(p => Math.hypot(p.x - cx, p.y - cy)).sort((a, b) => a - b);
+    for (const p of list) { cx += p.x; cy += p.y; }
+    cx /= list.length; cy /= list.length;
+    const rs = list.map(p => Math.hypot(p.x - cx, p.y - cy)).sort((a, b) => a - b);
     const p95 = rs[Math.min(rs.length - 1, Math.floor(rs.length * 0.95))] || 1;
     const cap = p95 * 1.12;
-    const rx = Math.max(30, W() * 0.46), ry = Math.max(24, H() * 0.44);
-    for (const p of vis) {
+    const rx = Math.max(60, W() * 0.44), ry = Math.max(40, H() * 0.42);
+    for (const p of list) {
       const dx = p.x - cx, dy = p.y - cy;
       const r = Math.hypot(dx, dy) || 1;
       const f = Math.min(r, cap) / cap;
       p.x = cx + dx / r * f * rx;
       p.y = cy + dy / r * f * ry;
     }
+    placeTags2D();
   }
 
-  function fitView(animate) {
-    if (!nodes.length) return;
-    let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
-    for (const p of nodes) {
-      if (!visible(p)) continue;
-      minx = Math.min(minx, p.x - p.r); maxx = Math.max(maxx, p.x + p.r);
-      miny = Math.min(miny, p.y - p.r); maxy = Math.max(maxy, p.y + p.r);
+  const W = () => canvas.clientWidth;
+  const H = () => canvas.clientHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let sparkles = [];
+  const backdrop = document.createElement("canvas");
+  function buildBackdrop() {
+    const w = Math.max(1, W()), h = Math.max(1, H());
+    backdrop.width = Math.round(w * dpr); backdrop.height = Math.round(h * dpr);
+    const b = backdrop.getContext("2d");
+    b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    b.fillStyle = "#080b14"; b.fillRect(0, 0, w, h);
+    const R = Math.max(w, h);
+    let g = b.createRadialGradient(w * 0.22, h * 0.18, 0, w * 0.22, h * 0.18, R * 0.72);
+    g.addColorStop(0, "rgba(124,92,255,.26)"); g.addColorStop(.42, "rgba(76,52,180,.10)"); g.addColorStop(1, "rgba(8,11,20,0)");
+    b.fillStyle = g; b.fillRect(0, 0, w, h);
+    g = b.createRadialGradient(w * 0.82, h * 0.80, 0, w * 0.82, h * 0.80, R * 0.64);
+    g.addColorStop(0, "rgba(34,211,238,.15)"); g.addColorStop(.5, "rgba(20,96,140,.05)"); g.addColorStop(1, "rgba(8,11,20,0)");
+    b.fillStyle = g; b.fillRect(0, 0, w, h);
+    let seed = 20261219;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    sparkles = [];
+    const count = Math.min(300, Math.round(w * h / 4600));
+    for (let i = 0; i < count; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 0.3 + rnd() * 1.5, a = 0.10 + rnd() * 0.45;
+      b.beginPath(); b.arc(x, y, r, 0, 7);
+      b.fillStyle = `rgba(205,218,255,${a.toFixed(3)})`; b.fill();
+      if (i < 34) sparkles.push({ x, y, r: r + 0.7, ph: rnd() * 6.283, sp: 0.5 + rnd() * 1.3 });
     }
-    if (!isFinite(minx)) return;
-    const pad = Math.min(90, Math.min(W(), H()) * 0.12);
-    const kx = (W() - pad * 2) / Math.max(maxx - minx, 1);
-    const ky = (H() - pad * 2) / Math.max(maxy - miny, 1);
-    const k = Math.max(0.25, Math.min(2.6, Math.min(kx, ky)));
-    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
-    view.k = k;
-    view.x = W() / 2 - cx * k;
-    view.y = H() / 2 - cy * k;
   }
-
-  const typeVisible = n => (n.type === "tag" ? showTags : n.type === "ghost" ? showGhosts : true);
-  function visible(n) { return typeVisible(n); }
-
-  function nodeColor(n) {
-    if (n.type === "tag") return "#34d399";
-    if (n.type === "ghost") return "#6b6580";
-    // tono estable por carpeta
-    let h = 0; const f = n.folder || n.title;
-    for (let i = 0; i < f.length; i++) h = (h * 31 + f.charCodeAt(i)) & 0xffff;
-    return `hsl(${250 + (h % 70) - 35}, 72%, 68%)`;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(Math.max(1, W()) * dpr);
+    canvas.height = Math.round(Math.max(1, H()) * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildBackdrop();
   }
+  window.addEventListener("resize", () => { resize(); });
 
-  function activeNeighbors() {
-    const id = selected >= 0 ? selected : hovered;
-    if (id < 0) return null;
-    const set = new Set([id]);
-    for (const j of adj[id]) set.add(j);
-    return set;
-  }
-
-  function draw() {
-    const w = W(), h = H();
-    ctx.clearRect(0, 0, w, h);
-    // fondo con halo
-    const g = ctx.createRadialGradient(w * 0.5, h * 0.38, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-    g.addColorStop(0, "rgba(90,64,170,.16)");
-    g.addColorStop(1, "rgba(15,12,22,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-
-    const k = view.k, ox = view.x, oy = view.y;
-    const SX = x => x * k + ox, SY = y => y * k + oy;
-    const active = activeNeighbors();
-
-    // enlaces
-    for (const l of links) {
-      const a = nodes[l.s], b = nodes[l.t];
-      if (!visible(a) || !visible(b)) continue;
-      const isActive = active && active.has(l.s) && active.has(l.t);
-      if (active && !isActive) ctx.globalAlpha = 0.05;
-      else if (l.type === "tag") ctx.globalAlpha = isActive ? 0.55 : 0.16;
-      else if (l.type === "ghost") ctx.globalAlpha = isActive ? 0.6 : 0.18;
-      else ctx.globalAlpha = isActive ? 0.8 : 0.28;
-      ctx.strokeStyle = l.type === "tag" ? "#34d399" : l.type === "ghost" ? "#8a83a8" : "#8f7bd8";
-      ctx.lineWidth = (isActive ? 1.6 : 0.9) * (l.w > 1 ? 1.2 : 1);
-      ctx.beginPath(); ctx.moveTo(SX(a.x), SY(a.y)); ctx.lineTo(SX(b.x), SY(b.y)); ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    // nodos
+  function fit2D() {
+    let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity, any = false;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      if (!visible(n)) continue;
-      const x = SX(n.x), y = SY(n.y);
-      if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue;
-      const r = Math.max(2.5, n.r * k);
-      const dim = active && !active.has(i);
-      const glow = i === selected || i === hovered;
-      if (dim) ctx.globalAlpha = 0.16;
-      if (glow) {
-        ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.fillStyle = "rgba(167,139,250,.18)"; ctx.fill();
-      }
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
-      if (n.type === "ghost") {
-        ctx.fillStyle = "rgba(20,16,28,.85)"; ctx.fill();
-        ctx.setLineDash([2, 2]); ctx.strokeStyle = "#8a83a8"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.setLineDash([]);
-      } else {
-        ctx.fillStyle = nodeColor(n); ctx.fill();
-        ctx.lineWidth = 1.4; ctx.strokeStyle = "rgba(10,8,16,.7)"; ctx.stroke();
-      }
-      if (i === selected) {
-        ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 7); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-      }
-      // etiquetas
-      const showLabel = i === selected || i === hovered ||
-        (matches && matches.has(i)) ||
-        (k > 1.15 && n.type === "note") || (k > 1.7 && n.type !== "note");
-      if (showLabel && !dim) {
-        ctx.globalAlpha = 1;
-        ctx.font = `${i === selected ? 600 : 500} ${Math.max(10, 11)}px Inter, system-ui, sans-serif`;
-        ctx.textAlign = "center"; ctx.textBaseline = "top";
-        const label = n.title.length > 26 ? n.title.slice(0, 25) + "…" : n.title;
-        const tw = ctx.measureText(label).width;
-        const lx = x, ly = y + r + 5;
-        ctx.fillStyle = "rgba(15,12,22,.72)";
-        ctx.fillRect(lx - tw / 2 - 4, ly - 1, tw + 8, 15);
-        ctx.fillStyle = i === selected ? "#fff" : "rgba(236,232,244,.92)";
-        ctx.fillText(label, lx, ly);
-      }
-      ctx.globalAlpha = 1;
+      if (!typeVisible(n) || (agentSet && !agentSet.has(i))) continue;
+      any = true;
+      const r = n.r2d;
+      minx = Math.min(minx, n.x - r); maxx = Math.max(maxx, n.x + r);
+      miny = Math.min(miny, n.y - r); maxy = Math.max(maxy, n.y + r);
     }
+    if (!any || !isFinite(minx)) return;
+    const pad = Math.min(80, Math.min(W(), H()) * 0.11);
+    const kx = (W() - pad * 2) / Math.max(maxx - minx, 1);
+    const ky = (H() - pad * 2) / Math.max(maxy - miny, 1);
+    view.k = Math.max(0.10, Math.min(4, Math.min(kx, ky)));
+    view.x = W() / 2 - (minx + maxx) / 2 * view.k;
+    view.y = H() / 2 - (miny + maxy) / 2 * view.k;
   }
-
-  let sim = true, fitted = false;
-  let openHash = location.hash.replace(/^#/, "").length > 1;
-  function frame() {
-    if (!fitted && W() > 0 && H() > 0) {
-      normalizeLayout(); fitView(false); fitted = true;
-      if (openHash) {
-        openHash = false;
-        const t = decodeURIComponent(location.hash.replace(/^#(?:nota=)?/, ""));
-        const id = byTitleFold.get(fold(t));
-        const i = id !== undefined ? index.get(id) : undefined;
-        if (i !== undefined) {
-          selected = i;
-          panel.style.transition = "none";
-          paintPanel(i);
-          requestAnimationFrame(() => requestAnimationFrame(() => { panel.style.transition = ""; }));
-        }
-      }
-    }
-    if (sim && dragging < 0) { step(); step(); }
-    draw();
-    requestAnimationFrame(frame);
-  }
-
-  // --- interacción ---
-  function toWorld(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const px = clientX - rect.left, py = clientY - rect.top;
-    return { x: (px - view.x) / view.k, y: (py - view.y) / view.k, px, py };
-  }
-  function hitTest(px, py) {
-    let best = -1, bestD = Infinity;
-    for (let i = nodes.length - 1; i >= 0; i--) {
+  function fit3D() {
+    camTarget = { x: 0, y: 0, z: 0 };
+    camCur = { x: 0, y: 0, z: 0 };
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    let ex = 1, ey = 1, any = false;
+    for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      if (!visible(n)) continue;
-      const x = n.x * view.k + view.x, y = n.y * view.k + view.y;
-      const r = Math.max(6, n.r * view.k + 5);
-      const d = (x - px) * (x - px) + (y - py) * (y - py);
-      if (d <= r * r && d < bestD) { bestD = d; best = i; }
+      if (!typeVisible(n) || (agentSet && !agentSet.has(i))) continue;
+      any = true;
+      const x1 = n.x * cy - n.z * sy;
+      const z1 = n.x * sy + n.z * cy;
+      const y1 = n.y * cp - z1 * sp;
+      const z2 = n.y * sp + z1 * cp;
+      const depth = z2 + CAM_DIST;
+      if (depth < 150) continue;
+      const sc = FOCAL / depth;
+      ex = Math.max(ex, Math.abs(x1 * sc)); ey = Math.max(ey, Math.abs(y1 * sc));
     }
-    return best;
+    if (!any) return;
+    const pad = Math.min(80, Math.min(W(), H()) * 0.11);
+    zoom3D = Math.max(0.25, Math.min(4, Math.min((W() / 2 - pad) / ex, (H() / 2 - pad) / ey)));
+  }
+  function fitView() {
+    if (mode === "2d") fit2D(); else fit3D();
+  }
+  // --- esprites y proyección ---
+  const sprites = new Map();
+  function spriteForPal(p) {
+    if (sprites.has(p.base)) return sprites.get(p.base);
+    const S = 96, c = document.createElement("canvas");
+    c.width = S; c.height = S;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(S * 0.42, S * 0.36, S * 0.03, S * 0.5, S * 0.5, S * 0.49);
+    g.addColorStop(0, p.hi); g.addColorStop(.26, p.base);
+    g.addColorStop(.42, `rgba(${p.glow},.42)`); g.addColorStop(.62, `rgba(${p.glow},.08)`); g.addColorStop(1, `rgba(${p.glow},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, S * 0.49, 0, 7); x.fill();
+    sprites.set(p.base, c);
+    return c;
   }
 
-  let panning = false, moved = false, downPos = null, pointerId = null;
-
-  canvas.addEventListener("pointerdown", e => {
-    canvas.setPointerCapture(e.pointerId);
-    pointerId = e.pointerId;
-    const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    const hit = hitTest(px, py);
-    moved = false; downPos = { x: px, y: py };
-    if (hit >= 0) { dragging = hit; selected = hit; paintPanel(hit); }
-    else { panning = true; canvas.classList.add("grabbing"); }
-  });
-
-  canvas.addEventListener("pointermove", e => {
-    const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    if (dragging >= 0 && e.pointerId === pointerId) {
-      const w = toWorld(e.clientX, e.clientY);
-      nodes[dragging].x = w.x; nodes[dragging].y = w.y;
-      nodes[dragging].vx = 0; nodes[dragging].vy = 0;
-      alpha = 0.6; moved = true;
-      return;
+  const N = nodes.length;
+  const shownA = new Uint8Array(N), sxA = new Float32Array(N), syA = new Float32Array(N),
+        scA = new Float32Array(N), depA = new Float32Array(N), fdA = new Float32Array(N);
+  const order = [];
+  function project3D() {
+    const w = W(), h = H();
+    camCur.x += (camTarget.x - camCur.x) * 0.08;
+    camCur.y += (camTarget.y - camCur.y) * 0.08;
+    camCur.z += (camTarget.z - camCur.z) * 0.08;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    for (let i = 0; i < N; i++) {
+      if (!nodeShown(i)) { shownA[i] = 0; continue; }
+      const n = nodes[i];
+      const dx = n.x - camCur.x, dy = n.y - camCur.y, dz = n.z - camCur.z;
+      const x1 = dx * cy - dz * sy;
+      const z1 = dx * sy + dz * cy;
+      const y1 = dy * cp - z1 * sp;
+      const z2 = dy * sp + z1 * cp;
+      const depth = z2 + CAM_DIST;
+      if (depth < 150) { shownA[i] = 0; continue; }
+      const sc = FOCAL / depth;
+      shownA[i] = 1;
+      sxA[i] = w / 2 + x1 * sc * zoom3D;
+      syA[i] = h / 2 + y1 * sc * zoom3D;
+      scA[i] = Math.max(1.4, n.r3d * sc * zoom3D);
+      depA[i] = depth;
+      const df = Math.max(0, Math.min(1, (2600 - depth) / 1400));
+      fdA[i] = 0.42 + 0.58 * df;
     }
-    if (panning && e.pointerId === pointerId) {
-      view.x += e.movementX; view.y += e.movementY;
-      if (downPos && (Math.abs(px - downPos.x) > 3 || Math.abs(py - downPos.y) > 3)) moved = true;
-      return;
-    }
-    const hit = hitTest(px, py);
-    if (hit !== hovered) { hovered = hit; canvas.style.cursor = hit >= 0 ? "pointer" : "grab"; }
-  });
-
-  function endPointer(e) {
-    if (dragging >= 0) {
-      if (!moved) { /* click ya seleccionó */ }
-      dragging = -1;
-    }
-    if (panning) { panning = false; canvas.classList.remove("grabbing"); }
-    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-    pointerId = null;
   }
-  canvas.addEventListener("pointerup", endPointer);
-  canvas.addEventListener("pointercancel", endPointer);
+  function project2D() {
+    const k = view.k, ox = view.x, oy = view.y;
+    for (let i = 0; i < N; i++) {
+      if (!nodeShown(i)) { shownA[i] = 0; continue; }
+      const n = nodes[i];
+      shownA[i] = 1;
+      sxA[i] = n.x * k + ox; syA[i] = n.y * k + oy;
+      scA[i] = Math.max(2.2, n.r2d * k);
+      depA[i] = 0; fdA[i] = 1;
+    }
+  }
+  function drawBackdrop(now) {
+    const w = W(), h = H();
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(backdrop, 0, 0, w, h);
+    for (const st of sparkles) {
+      const tw = 0.55 + 0.45 * Math.sin(now * st.sp + st.ph);
+      ctx.globalAlpha = 0.10 + 0.55 * tw;
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7);
+      ctx.fillStyle = "#dbe6ff"; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function linkAlpha(l, active) {
+    const isActive = active && active.has(l.s) && active.has(l.t);
+    let baseA = l.type === "tag" ? 0.10 : l.type === "ghost" ? 0.12 : 0.15;
+    if (l.type === "note" && active && !isActive) baseA = 0.035;
+    else if (l.type === "tag" && !isActive) baseA = active ? 0.03 : 0.085;
+    else if (l.type === "ghost" && !isActive && active) baseA = 0.03;
+    let alpha = isActive ? 0.82 : baseA;
+    if (!active && l.type === "note") alpha = baseA;
+    if (lensSet) alpha *= (lensSet.has(l.s) && lensSet.has(l.t)) ? 1.25 : 0.22;
+    return { alpha, isActive };
+  }
+  function addLabel(labels, i, dim) {
+    if (dim < 0.25) return;
+    labels.push({ i, n: nodes[i], x: sxA[i], y: syA[i], r: scA[i], selected: i === selected });
+  }
+  function labelPri(i) {
+    if (i === selected) return 1e9;
+    if (i === hovered) return 9e8;
+    if (matches && matches.has(i)) return 5e8 + (nodes[i].degree || 0);
+    if (hubSet.has(i)) return 3e8 + (nodes[i].degree || 0);
+    return nodes[i].degree || 0;
+  }
+  function drawLabels(labels) {
+    if (!labels.length) return;
+    labels.sort((a, b) => labelPri(b.i) - labelPri(a.i));
+    const placed = [];
+    let drawn = 0;
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (const L of labels) {
+      if (drawn >= 42) break;
+      const label = L.n.title.length > 26 ? L.n.title.slice(0, 25) + "…" : L.n.title;
+      ctx.font = `${L.selected ? 650 : 550} 11px Inter, system-ui, -apple-system, "Segoe UI", sans-serif`;
+      const tw = ctx.measureText(label).width;
+      const padX = 7, bh = 18, bw = tw + padX * 2;
+      const bx = L.x - tw / 2 - padX, by = L.y + L.r + 6;
+      let hit = false;
+      for (const r of placed) {
+        if (bx < r.x + r.w + 2 && bx + bw + 2 > r.x && by < r.y + r.h + 2 && by + bh + 2 > r.y) { hit = true; break; }
+      }
+      if (hit) continue;
+      placed.push({ x: bx, y: by, w: bw, h: bh });
+      drawn++;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 9); else ctx.rect(bx, by, bw, bh);
+      ctx.fillStyle = L.selected ? "rgba(30,24,62,.94)" : "rgba(9,13,26,.82)";
+      ctx.fill();
+      ctx.strokeStyle = L.selected ? "rgba(196,181,253,.65)" : "rgba(167,139,250,.22)";
+      ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = L.selected ? "#fff" : "rgba(236,240,252,.94)";
+      ctx.fillText(label, L.x, by + 3.5);
+    }
+  }
+  function drawNodeSprite(i, now, active, dim) {
+    const n = nodes[i], pal = palCache[i];
+    const x = sxA[i], y = syA[i], r = scA[i];
+    const fade = mode === "3d" ? fdA[i] : 1;
+    const a = dim * fade;
+    if (a <= 0.015) return;
+    const dimAlpha = a < 1 ? a : 1;
+    ctx.globalAlpha = Math.min(1, dimAlpha);
+    const glow = i === selected || i === hovered;
+    if (glow) {
+      const gr = r * 3 + 10;
+      const gg = ctx.createRadialGradient(x, y, r * 0.5, x, y, gr);
+      gg.addColorStop(0, `rgba(${pal.glow},.32)`); gg.addColorStop(1, `rgba(${pal.glow},0)`);
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y, gr, 0, 7); ctx.fill();
+    }
+    if (n.type === "ghost") {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+      ctx.fillStyle = "rgba(11,16,32,.86)"; ctx.fill();
+      ctx.setLineDash([2, 2]); ctx.strokeStyle = pal.base; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+    } else {
+      const spr = spriteForPal(pal);
+      const size = r / 0.32;
+      ctx.drawImage(spr, x - size / 2, y - size / 2, size, size);
+      const ring = dim >= 0.5;
+      if (ring) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+        ctx.strokeStyle = "rgba(8,11,20,.55)"; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+    if (hubSet.has(i) && i !== selected && i !== hovered && dim >= 0.4) {
+      ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 7);
+      ctx.strokeStyle = `rgba(${pal.glow},.42)`; ctx.lineWidth = 1.1; ctx.stroke();
+    }
+    if (i === hovered && i !== selected) {
+      ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, 7);
+      ctx.strokeStyle = `rgba(${pal.glow},.75)`; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    if (i === selected) {
+      const pr = r + 5 + Math.sin(now * 2.6) * 1.1;
+      ctx.beginPath(); ctx.arc(x, y, pr, 0, 7);
+      ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, pr + 3.5, 0, 7);
+      ctx.strokeStyle = `rgba(${pal.glow},.38)`; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function shouldLabel(i, n, dim) {
+    if (dim < 0.25) return false;
+    if (i === selected || i === hovered) return true;
+    if (hubSet.has(i)) return true;
+    if (matches && matches.has(i)) return true;
+    if (mode === "2d") {
+      const k = view.k;
+      return (k > 1.15 && n.type === "note") || (k > 1.7 && n.type !== "note");
+    }
+    return zoom3D > 1.9 && n.type === "note";
+  }
+  function drawLink(l, active, bend) {
+    const st = linkAlpha(l, active);
+    if (st.alpha < 0.01) return;
+    const sx = sxA[l.s], sy = syA[l.s], tx = sxA[l.t], ty = syA[l.t];
+    const col = l.type === "tag" ? "45,212,191" : l.type === "ghost" ? "140,150,180" : "139,124,246";
+    const lw = (st.isActive ? 1.7 : 0.85) * (l.w > 1 ? 1.15 : 1);
+    ctx.beginPath(); ctx.moveTo(sx, sy);
+    if (bend) {
+      const dx = tx - sx, dy = ty - sy, len = Math.hypot(dx, dy) || 1;
+      const b = (((l.s * 7 + l.t * 13) % 5) - 2) * 0.028 * len;
+      ctx.quadraticCurveTo((sx + tx) / 2 - dy / len * b, (sy + ty) / 2 + dx / len * b, tx, ty);
+    } else ctx.lineTo(tx, ty);
+    if (st.isActive) {
+      ctx.strokeStyle = `rgba(${col},${(st.alpha * 0.22).toFixed(3)})`;
+      ctx.lineWidth = lw + 4; ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(${col},${st.alpha.toFixed(3)})`;
+    ctx.lineWidth = lw; ctx.stroke();
+  }
 
-  canvas.addEventListener("wheel", e => {
-    e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    const factor = Math.exp(-e.deltaY * 0.0015);
-    const nk = Math.max(0.2, Math.min(5, view.k * factor));
-    const wx = (px - view.x) / view.k, wy = (py - view.y) / view.k;
-    view.x = px - wx * nk; view.y = py - wy * nk; view.k = nk;
-  }, { passive: false });
+  function draw3D(now) {
+    drawBackdrop(now);
+    project3D();
+    const active = activeSet();
+    ctx.lineCap = "round";
+    for (const l of links) {
+      if (!shownA[l.s] || !shownA[l.t]) continue;
+      const fade = Math.min(fdA[l.s], fdA[l.t]);
+      const st = linkAlpha(l, active);
+      const alpha = st.alpha * fade * 0.82;
+      if (alpha < 0.012) continue;
+      const sx = sxA[l.s], sy = syA[l.s], tx = sxA[l.t], ty = syA[l.t];
+      const col = l.type === "tag" ? "45,212,191" : l.type === "ghost" ? "140,150,180" : "139,124,246";
+      const lw = (st.isActive ? 1.7 : 0.8) * (l.w > 1 ? 1.15 : 1);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty);
+      if (st.isActive) {
+        ctx.strokeStyle = `rgba(${col},${(alpha * 0.22).toFixed(3)})`;
+        ctx.lineWidth = lw + 4; ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(${col},${alpha.toFixed(3)})`;
+      ctx.lineWidth = lw; ctx.stroke();
+    }
+    order.length = 0;
+    for (let i = 0; i < N; i++) if (shownA[i]) order.push(i);
+    order.sort((a, b) => depA[b] - depA[a]);
+    const labels = [];
+    for (const i of order) {
+      const dim = dimFor(i, active);
+      drawNodeSprite(i, now, active, dim);
+      const n = nodes[i];
+      if (shouldLabel(i, n, dim)) addLabel(labels, i, dim);
+    }
+    drawLabels(labels);
+  }
 
-  // --- panel ---
-  function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+  function draw2D(now) {
+    drawBackdrop(now);
+    project2D();
+    const active = activeSet();
+    ctx.lineCap = "round";
+    for (const l of links) {
+      if (!shownA[l.s] || !shownA[l.t]) continue;
+      drawLink(l, active, true);
+    }
+    const labels = [];
+    for (let i = 0; i < N; i++) {
+      if (!shownA[i]) continue;
+      const dim = dimFor(i, active);
+      drawNodeSprite(i, now, active, dim);
+      const n = nodes[i];
+      if (shouldLabel(i, n, dim)) addLabel(labels, i, dim);
+    }
+    drawLabels(labels);
+  }
+  // --- panel, markdown y vecinos ---
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function resolveWiki(raw) {
     let t = raw.split("|")[0].split("#")[0].trim();
     if (t.toLowerCase().endsWith(".md")) t = t.slice(0, -3);
@@ -530,7 +993,7 @@ const DATA = /*__GRAPH_DATA__*/null;
     s = s.replace(/\[\[([^\]]+)\]\]/g, (m, inner) => {
       const id = resolveWiki(inner);
       const label = inner.split("|")[1] || inner.split("#")[0];
-      return id ? `<a class="wl" data-id="${id}">${label}</a>` : `<span class="wl broken">${label}</span>`;
+      return id ? `<a class="wl" data-id="${id}">${esc(label)}</a>` : `<span class="wl broken">${esc(label)}</span>`;
     });
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
@@ -538,11 +1001,11 @@ const DATA = /*__GRAPH_DATA__*/null;
     return s;
   }
   function renderMarkdown(text) {
-    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
     let out = [], para = [], list = false, code = false, codeBuf = [];
     function flushPara() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
     function flushList() { if (list) { out.push("</ul>"); list = false; } }
-    for (let line of lines) {
+    for (const line of lines) {
       if (/^\s*```/.test(line)) {
         if (code) { out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>"); codeBuf = []; code = false; }
         else { flushPara(); flushList(); code = true; }
@@ -560,56 +1023,209 @@ const DATA = /*__GRAPH_DATA__*/null;
     if (code && codeBuf.length) out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>");
     return out.join("\n") || '<p class="empty">Nota vacía.</p>';
   }
-
+  function paintFocusbar() {
+    for (const b of focusbar.querySelectorAll("button[data-hops]")) {
+      b.classList.toggle("active", parseInt(b.dataset.hops, 10) === focusHops);
+    }
+  }
+  function neighborsOf(i) {
+    const seen = new Set(), list = [];
+    for (const j of adj[i]) { if (!seen.has(j)) { seen.add(j); list.push(j); } }
+    const pri = { note: 0, tag: 1, ghost: 2 };
+    list.sort((a, b) => {
+      const pa = pri[nodes[a].type] - pri[nodes[b].type];
+      if (pa) return pa;
+      return (nodes[b].degree || 0) - (nodes[a].degree || 0);
+    });
+    return list;
+  }
+  function renderNeighbors(i) {
+    const n = nodes[i];
+    let list = neighborsOf(i);
+    if (agentSet) list = list.filter(j => agentSet.has(j));
+    if (!list.length) { pneighbors.innerHTML = '<h3>Entidades vecinas</h3><p class="nempty">Sin vecinos visibles en esta vista.</p>'; return; }
+    let html = '<h3>Entidades vecinas · ' + list.length + '</h3><div class="nlist">';
+    for (const j of list.slice(0, 30)) {
+      const m = nodes[j];
+      const tipo = m.type === "note" ? (m.degree + " enlaces") : m.type === "tag" ? "etiqueta" : "roto";
+      html += `<button type="button" class="neighbor ${m.type}" data-id="${esc(m.id)}"><span class="ndot"></span><span class="ntitle">${esc(m.title)}</span><span class="ntype">${tipo}</span></button>`;
+    }
+    html += "</div>";
+    if (list.length > 30) html += `<p class="nempty">… y ${list.length - 30} más.</p>`;
+    pneighbors.innerHTML = html;
+  }
   function paintPanel(i) {
     const n = nodes[i];
     if (!n) return;
     selected = i;
-    if (n.type !== "note") {
-      ptitle.textContent = n.title;
-      pmeta.innerHTML = `<span class="chip">${n.type === "tag" ? "Etiqueta" : "Enlace roto"}</span>`;
-      pbody.innerHTML = n.type === "tag"
-        ? '<p class="empty">Etiqueta del vault. Selecciona una nota para ver su contenido.</p>'
-        : '<p class="empty">Este enlace apunta a una nota que no existe (todavía).</p>';
-      panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
-      return;
-    }
     ptitle.textContent = n.title;
-    let meta = "";
-    if (n.folder) meta += `<span class="chip folder">${esc(n.folder)}</span>`;
-    meta += `<span class="chip">${n.degree} enlaces</span>`;
-    for (const t of n.tags.slice(0, 6)) meta += `<span class="chip tag">#${esc(t)}</span>`;
-    pmeta.innerHTML = meta;
-    pbody.innerHTML = renderMarkdown(n.content);
+    if (n.type !== "note") {
+      pmeta.innerHTML = `<span class="chip">${n.type === "tag" ? "Etiqueta" : "Enlace roto"}</span><span class="chip">${adj[i].length} conexiones</span>`;
+      pbody.innerHTML = n.type === "tag"
+        ? '<p class="empty">Etiqueta del vault. Sus notas están listadas abajo.</p>'
+        : '<p class="empty">Este enlace apunta a una nota que no existe (todavía).</p>';
+    } else {
+      let meta = "";
+      if (n.folder) meta += `<span class="chip folder">${esc(n.folder)}</span>`;
+      meta += `<span class="chip">${n.degree} enlaces</span>`;
+      for (const t of (n.tags || []).slice(0, 8)) meta += `<span class="chip tag">#${esc(t)}</span>`;
+      pmeta.innerHTML = meta;
+      pbody.innerHTML = renderMarkdown(n.content);
+    }
+    renderNeighbors(i);
+    focusbar.hidden = false;
+    paintFocusbar();
     panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
     panel.querySelector(".panel-body").scrollTop = 0;
+    updateStatus();
   }
-
-  function closePanel() { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); selected = -1; }
-  document.getElementById("pclose").addEventListener("click", closePanel);
-  pbody.addEventListener("click", e => {
-    const a = e.target.closest("a.wl[data-id]");
-    if (!a) return;
-    const i = index.get(a.getAttribute("data-id"));
-    if (i !== undefined) {
-      selected = i;
-      paintPanel(i);
-      centerOn(i, true);
-    }
-  });
-
-  function centerOn(i, animate) {
-    const n = nodes[i];
-    view.x = W() / 2 - n.x * view.k;
-    view.y = H() / 2 - n.y * view.k;
+  function closePanel() {
+    panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
+    selected = -1; focusSet = null; focusbar.hidden = true;
+    camTarget = { x: 0, y: 0, z: 0 };
+    updateStatus();
   }
-
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toast._t);
     toast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
   }
+  function centerOn(i) {
+    const n = nodes[i];
+    if (mode !== "2d") return;
+    const openW = panel.classList.contains("open") ? Math.min(430, W() * 0.94) : 0;
+    view.x = (W() - openW) / 2 - n.x * view.k;
+    view.y = H() / 2 - n.y * view.k;
+    userAdjusted2D = true;
+  }
+  function selectNode(i, center) {
+    const n = nodes[i]; if (!n) return;
+    if (agentSet && !agentSet.has(i)) {
+      agentId = "todos"; agentSel.value = "todos";
+      computeAgentSet(); computeHubs();
+      toast("Vista: todo el cerebro");
+    }
+    selected = i;
+    computeFocus();
+    paintPanel(i);
+    if (center) {
+      if (mode === "2d") centerOn(i);
+      else camTarget = { x: n.x, y: n.y, z: n.z };
+    }
+  }
+  // --- interacción ---
+  function hitTest(px, py) {
+    let best = -1, bestD = Infinity;
+    for (let i = N - 1; i >= 0; i--) {
+      if (!shownA[i]) continue;
+      const dx = sxA[i] - px, dy = syA[i] - py;
+      const r = Math.max(7, scA[i] + 5);
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= r * r && d2 < bestD) { bestD = d2; best = i; }
+    }
+    return best;
+  }
+  canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointerId = e.pointerId;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    lastPX = px; lastPY = py;
+    const hit = hitTest(px, py);
+    const panBtn = e.button === 1 || e.button === 2 || e.shiftKey;
+    if (hit >= 0 && !panBtn) {
+      selectNode(hit, false);
+      if (mode === "2d") { dragging = hit; nodes[hit].vx = 0; nodes[hit].vy = 0; }
+      else { rotating = true; }
+    } else if (panBtn) {
+      panning = true; canvas.classList.add("grabbing");
+    } else if (mode === "2d") {
+      panning = true; canvas.classList.add("grabbing");
+    } else {
+      rotating = true;
+    }
+  });
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    if (pointerId !== null && e.pointerId === pointerId) {
+      if (dragging >= 0) {
+        const n = nodes[dragging];
+        n.x = (px - view.x) / view.k; n.y = (py - view.y) / view.k;
+        n.vx = 0; n.vy = 0;
+        userAdjusted2D = true;
+        if (simBudget === 0) simBudget = 18;
+        return;
+      }
+      const dx = e.movementX || (px - lastPX), dy = e.movementY || (py - lastPY);
+      if (rotating) {
+        yaw += dx * 0.006;
+        pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.005));
+      } else if (panning) {
+        if (mode === "2d") {
+          view.x += dx; view.y += dy; userAdjusted2D = true;
+        } else {
+          const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = 1.45 / zoom3D;
+          camTarget.x -= dx * cy * sp;
+          camTarget.z += dx * sy * sp;
+          camTarget.y += dy * sp;
+        }
+      }
+      lastPX = px; lastPY = py;
+      return;
+    }
+    const hit = hitTest(px, py);
+    if (hit !== hovered) { hovered = hit; canvas.style.cursor = hit >= 0 ? "pointer" : "grab"; }
+  });
+  function endPointer(e) {
+    if (e && pointerId !== null && e.pointerId !== pointerId) return;
+    dragging = -1; rotating = false;
+    if (panning) { panning = false; canvas.classList.remove("grabbing"); }
+    if (e) { try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} }
+    pointerId = null;
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", () => { if (pointerId === null) hovered = -1; });
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0014);
+    if (mode === "3d") {
+      zoom3D = Math.max(0.2, Math.min(5, zoom3D * factor));
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const nk = Math.max(0.12, Math.min(5, view.k * factor));
+    const wx = (px - view.x) / view.k, wy = (py - view.y) / view.k;
+    view.x = px - wx * nk; view.y = py - wy * nk; view.k = nk;
+    userAdjusted2D = true;
+  }, { passive: false });
+
+  // --- panel: enlaces y entidades vecinas ---
+  document.getElementById("pclose").addEventListener("click", closePanel);
+  pbody.addEventListener("click", e => {
+    const a = e.target.closest("a.wl[data-id]");
+    if (!a) return;
+    const i = index.get(a.getAttribute("data-id"));
+    if (i !== undefined) selectNode(i, true);
+  });
+  pneighbors.addEventListener("click", e => {
+    const b = e.target.closest(".neighbor[data-id]");
+    if (!b) return;
+    const i = index.get(b.getAttribute("data-id"));
+    if (i !== undefined) selectNode(i, true);
+  });
+  focusbar.addEventListener("click", e => {
+    const b = e.target.closest("button[data-hops]");
+    if (!b) return;
+    focusHops = parseInt(b.dataset.hops, 10) || 0;
+    computeFocus();
+    paintFocusbar();
+    updateStatus();
+  });
 
   // --- búsqueda ---
   q.addEventListener("input", () => {
@@ -621,42 +1237,170 @@ const DATA = /*__GRAPH_DATA__*/null;
       if (n.type !== "note") continue;
       if (fold(n.title).includes(term) || fold(n.content).includes(term)) matches.add(i);
     }
-    qhint.textContent = matches.size ? matches.size : "0";
+    qhint.textContent = matches.size ? String(matches.size) : "0";
   });
   q.addEventListener("keydown", e => {
-    if (e.key === "Enter" && matches && matches.size) {
-      const first = [...matches].sort((a, b) => (nodes[b].degree - nodes[a].degree))[0];
-      selected = first; paintPanel(first); centerOn(first, true);
-      toast("→ " + nodes[first].title);
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (matches && matches.size) {
+        const term = fold(q.value);
+        const cands = [...matches].filter(i => !agentSet || agentSet.has(i));
+        const pool = cands.length ? cands : [...matches];
+        const titleHit = i => fold(nodes[i].title).includes(term) ? 1 : 0;
+        pool.sort((a, b) => {
+          const d = titleHit(b) - titleHit(a);
+          return d || (nodes[b].degree || 0) - (nodes[a].degree || 0);
+        });
+        const first = pool[0];
+        selectNode(first, true);
+        if (mode === "3d" && zoom3D < 1.2) zoom3D = 1.7;
+        toast("→ " + nodes[first].title);
+      }
     }
-    if (e.key === "Escape") { q.value = ""; matches = null; qhint.textContent = ""; }
+    if (e.key === "Escape") {
+      q.value = ""; matches = null; qhint.textContent = "";
+      q.blur(); e.stopPropagation();
+    }
   });
 
-  document.getElementById("showTags").addEventListener("change", e => { showTags = e.target.checked; });
-  document.getElementById("showGhosts").addEventListener("change", e => { showGhosts = e.target.checked; });
-  document.getElementById("fit").addEventListener("click", () => fitView(true));
-
+  // --- controles ---
+  const cineBtn = document.getElementById("cine");
+  const btnPhys = document.getElementById("btnPhys");
+  const physPanel = document.getElementById("physPanel");
+  cineBtn.addEventListener("click", () => {
+    cineOn = !cineOn;
+    cineBtn.classList.toggle("on", cineOn);
+    cineBtn.setAttribute("aria-pressed", cineOn ? "true" : "false");
+  });
+  btnPhys.addEventListener("click", () => {
+    const open = physPanel.classList.toggle("open");
+    btnPhys.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  for (const b of document.querySelectorAll(".mbtn")) b.addEventListener("click", () => setMode(b.dataset.mode));
+  agentSel.addEventListener("change", () => {
+    agentId = agentSel.value || "todos";
+    computeAgentSet();
+    computeHubs();
+    if (selected >= 0 && agentSet && !agentSet.has(selected)) closePanel();
+    computeFocus();
+    fitView();
+    updateStatus();
+  });
+  const sliderMap = [[sRep, "rep"], [sDist, "dist"], [sGrav, "grav"], [sSpiral, "spiral"]];
+  function syncSliders() {
+    for (const [el, key] of sliderMap) {
+      phys[key] = (parseInt(el.value, 10) || 0) / 100;
+      const out = el.parentElement.querySelector("span");
+      if (out) out.textContent = el.value;
+    }
+  }
+  for (const [el] of sliderMap) el.addEventListener("input", () => { syncSliders(); markPhys(); });
+  hubsInput.addEventListener("input", () => { computeHubs(); updateStatus(); });
+  document.getElementById("showTags").addEventListener("change", e => { showTags = e.target.checked; computeLensSet(); updateStatus(); });
+  document.getElementById("showGhosts").addEventListener("change", e => { showGhosts = e.target.checked; updateStatus(); });
+  document.getElementById("fit").addEventListener("click", () => fitView());
   window.addEventListener("keydown", e => {
-    if (e.key === "Escape") closePanel();
+    if (e.key === "Escape" && document.activeElement !== q) closePanel();
   });
 
   // Control remoto desde el panel de Apuntes (iframe).
   window.addEventListener("message", e => {
     const d = e.data;
     if (!d || d.type !== "nx-graph") return;
-    if (d.cmd === "fit") { fitView(true); return; }
+    if (d.cmd === "fit") { fitView(); return; }
+    if (d.cmd !== "in" && d.cmd !== "out") return;
     const factor = d.cmd === "in" ? 1.25 : 0.8;
+    if (mode === "3d") {
+      zoom3D = Math.max(0.2, Math.min(5, zoom3D * factor));
+      return;
+    }
     const cx = W() / 2, cy = H() / 2;
-    const nk = Math.max(0.2, Math.min(5, view.k * factor));
+    const nk = Math.max(0.12, Math.min(5, view.k * factor));
     const wx = (cx - view.x) / view.k, wy = (cy - view.y) / view.k;
     view.x = cx - wx * nk; view.y = cy - wy * nk; view.k = nk;
   });
 
+  // --- física reactiva ---
+  let dirty3D = false;
+  function markPhys() {
+    if (mode === "3d") dirty3D = true;
+    else { simBudget = 140; userAdjusted2D = false; }
+    updateStatus();
+  }
+  function setMode(m, skipFit) {
+    m = m === "2d" ? "2d" : "3d";
+    if (m === mode) return;
+    mode = m;
+    for (const b of document.querySelectorAll(".mbtn")) {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    if (mode === "2d") {
+      if (!layout2Dready) { seed2D(); layout2Dready = true; simBudget = 380; }
+      if (!skipFit) fit2D();
+    } else {
+      apply3D();
+      if (!skipFit) fit3D();
+    }
+    updateStatus();
+  }
+
+  // --- bucle principal ---
+  let lastT = 0;
+  function frame(t) {
+    const dt = Math.min(60, t - (lastT || t));
+    lastT = t;
+    if (!fitted && W() > 0 && H() > 0) {
+      fitted = true;
+      fitView();
+      if (openHash) {
+        openHash = false;
+        const raw = decodeURIComponent(location.hash.replace(/^#(?:nota=)?/, ""));
+        const id = byTitleFold.get(fold(raw));
+        const i = id !== undefined ? index.get(id) : undefined;
+        if (i !== undefined) {
+          panel.style.transition = "none";
+          selectNode(i, true);
+          requestAnimationFrame(() => requestAnimationFrame(() => { panel.style.transition = ""; }));
+        }
+      }
+    }
+    if (mode === "3d") {
+      if (dirty3D) { apply3D(); dirty3D = false; }
+      if (cineOn && !rotating) {
+        yaw += dt * 0.00007;
+        const tgt = 0.30 + Math.sin(t * 0.00011) * 0.07;
+        if (!panning) pitch += (tgt - pitch) * 0.004;
+      }
+      draw3D(t);
+    } else {
+      if (simBudget > 0) {
+        let steps = Math.min(10, simBudget);
+        while (steps-- > 0) { step2D(); simBudget--; }
+        placeTags2D();
+        if (simBudget === 0) {
+          if (!userAdjusted2D) { normalize2D(); fit2D(); }
+          updateStatus();
+        }
+      }
+      draw2D(t);
+    }
+    requestAnimationFrame(frame);
+  }
+
   // --- arranque ---
+  const qp = new URLSearchParams(location.search);
+  const qAgent = qp.get("agente");
+  if (qAgent && AGENTS.some(a => a.id === qAgent)) { agentId = qAgent; agentSel.value = qAgent; }
+  const qModo = qp.get("modo");
+  syncSliders();
   resize();
-  seed();
-  settle(1000);
-  sim = false;
+  initBases();
+  apply3D();
+  computeAgentSet();
+  computeHubs();
+  if (qModo === "2d") setMode("2d"); else updateStatus();
   requestAnimationFrame(frame);
 })();
 </script>
