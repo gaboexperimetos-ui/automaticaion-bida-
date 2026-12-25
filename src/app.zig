@@ -121,6 +121,14 @@ pub const App = struct {
         if (std.mem.eql(u8, path, "/dashboard/search")) {
             return self.unifiedSearch(allocator, request, username, if (auth) |a| a.user_id else 0);
         }
+        // JSON del grafo para las vistas embebidas (sin render shell).
+        // Va antes de notes.handles porque esa ruta captura todo /api/notes/...
+        if (std.mem.eql(u8, path, "/api/notes/graph/data.json")) {
+            const payload = try obsidian_graph.buildPayload(allocator, self.config.vault_dir);
+            const headers = try allocator.alloc(http.Header, 1);
+            headers[0] = .{ .name = "Cache-Control", .value = "no-store" };
+            return .{ .status = 200, .content_type = "application/json; charset=utf-8", .body = payload, .headers = headers };
+        }
         if (notes.handles(path)) return notes.handle(allocator, self.db, self.config, request, username);
         if (flashcards.handles(path)) return flashcards.handle(allocator, self.db, request);
         if (reminders.handles(path)) return reminders.handleApi(allocator, self.db, request);
@@ -160,6 +168,14 @@ pub const App = struct {
         // Grafo interactivo del vault Obsidian: lee VAULT_DIR en solo lectura.
         if (std.mem.eql(u8, path, "/dashboard/notes/graph") or std.mem.eql(u8, path, "/dashboard/notes/graph/")) {
             return obsidian_graph.render(allocator, self.config);
+        }
+        // Second Brain 3D (opción 1).
+        if (std.mem.eql(u8, path, "/dashboard/notes/graph/brain")) {
+            return obsidian_graph.renderBrain(allocator, self.config);
+        }
+        // Constelación 3d-force-graph (opción 5).
+        if (std.mem.eql(u8, path, "/dashboard/notes/graph/force")) {
+            return obsidian_graph.renderForce(allocator, self.config);
         }
         // Sync JSON para el cliente de escritorio nativo (GTK, sin web).
         if (std.mem.eql(u8, path, "/api/native/sync")) {

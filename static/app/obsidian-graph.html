@@ -142,6 +142,12 @@
       <button type="button" class="mbtn" data-mode="2d" aria-pressed="false">Cerebro</button>
     </div>
     <select id="agent" class="sel" title="Vista por agente o servicio" aria-label="Vista por agente o servicio"></select>
+    <select id="viewSel" class="sel" title="Otras vistas del grafo" aria-label="Otras vistas del grafo">
+      <option value="">Más vistas…</option>
+      <option value="/dashboard/notes/graph/brain">Second Brain 3D</option>
+      <option value="/dashboard/notes/graph/force">Constelación 3D</option>
+      <option value="/static/wiki/index.html">Wiki Graph</option>
+    </select>
     <button type="button" class="btn toggle on" id="cine" aria-pressed="true" title="Cámara cinematográfica">Cámara</button>
     <button type="button" class="btn" id="btnPhys" aria-expanded="true" title="Controles de física">Física</button>
     <label class="seg" title="Mostrar etiquetas como nodos"><input type="checkbox" id="showTags"> Etiquetas</label>
@@ -666,6 +672,9 @@ const DATA = /*__GRAPH_DATA__*/null;
     b.fillStyle = g; b.fillRect(0, 0, w, h);
     g = b.createRadialGradient(w * 0.82, h * 0.80, 0, w * 0.82, h * 0.80, R * 0.64);
     g.addColorStop(0, "rgba(34,211,238,.15)"); g.addColorStop(.5, "rgba(20,96,140,.05)"); g.addColorStop(1, "rgba(8,11,20,0)");
+    b.fillStyle = g; b.fillRect(0, 0, w, h);
+    g = b.createRadialGradient(w * 0.5, h * 0.47, 0, w * 0.5, h * 0.47, Math.min(w, h) * 0.36);
+    g.addColorStop(0, "rgba(167,139,250,.10)"); g.addColorStop(.55, "rgba(109,90,230,.04)"); g.addColorStop(1, "rgba(8,11,20,0)");
     b.fillStyle = g; b.fillRect(0, 0, w, h);
     let seed = 20261219;
     const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -1285,6 +1294,16 @@ const DATA = /*__GRAPH_DATA__*/null;
     computeFocus();
     fitView();
     updateStatus();
+  });
+  const viewSel = document.getElementById("viewSel");
+  viewSel.addEventListener("change", () => {
+    const dest = viewSel.value;
+    if (!dest) return;
+    let url = dest;
+    if (agentId !== "todos" && dest.indexOf("/static/") !== 0) {
+      url += (url.indexOf("?") >= 0 ? "&" : "?") + "agente=" + encodeURIComponent(agentId);
+    }
+    location.href = url;
   });
   const sliderMap = [[sRep, "rep"], [sDist, "dist"], [sGrav, "grav"], [sSpiral, "spiral"]];
   function syncSliders() {

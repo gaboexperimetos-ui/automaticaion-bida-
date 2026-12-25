@@ -47,3 +47,4 @@ graphify-out/graph.html
 
 # Rust build output (trabajo archivado)
 /target/
+static/wiki

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constelación · SegundoCerebro</title>
+<style>
+  :root{--bg:#070910;--text:#e8ecf4;--muted:#8a95ad;--line:rgba(167,139,250,.16);--accent:#a78bfa}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif}
+  #g{position:fixed;inset:0;width:100%;height:100%}
+  .hud{position:absolute;top:12px;left:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:11px;background:rgba(7,9,16,.78);border:1px solid var(--line);backdrop-filter:blur(10px);z-index:2}
+  .hud input[type=search]{background:#111827;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12.5px;outline:none;width:170px}
+  .hud input[type=search]:focus{border-color:var(--accent)}
+  button{border:1px solid var(--line);background:#111827;color:var(--muted);border-radius:8px;padding:7px 11px;font-size:11px;cursor:pointer;font-family:inherit}
+  button:hover{color:var(--text);border-color:rgba(167,139,250,.45)}
+  button.on{color:#0b1020;background:linear-gradient(180deg,#c4b5fd,#a78bfa);border-color:transparent;font-weight:600}
+  .tog{display:flex;gap:12px;font-size:11px;color:var(--muted);align-items:center}
+  .tog label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+  .tog input{width:13px;height:13px;accent-color:var(--accent)}
+  #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:7px 13px;border-radius:9px;background:rgba(17,24,39,.95);border:1px solid var(--line);color:var(--text);font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:2}
+  #toast.show{opacity:1}
+  body.embed .hud{display:none}
+</style>
+</head>
+<body>
+<div id="g"></div>
+<div class="hud">
+  <input id="q" type="search" placeholder="Buscar nota…" autocomplete="off" spellcheck="false">
+  <button id="spin" class="on">Órbita</button>
+  <button id="reset">Encajar</button>
+  <span class="tog"><label><input type="checkbox" id="showTags"> etiquetas</label><label><input type="checkbox" id="showGhosts" checked> rotos</label></span>
+</div>
+<div id="toast"></div>
+<script src="/static/app/graph-vendor.min.js"></script>
+<script>
+const DATA = /*__GRAPH_DATA__*/null;
+(function(){
+"use strict";
+const params = new URLSearchParams(location.search);
+const EMBED = params.get("embed")==="1";
+if(EMBED) document.body.classList.add("embed");
+function fold(s){return String(s==null?"":s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+const raw = DATA || {nodes:[],links:[]};
+const AGENTS = {
+  jarvis:{tags:["jarvis","orbe","voz","stt","tts","voice","hey-jarvis","jarvis-voice","jarvisservice","openjarvis","altavoz","asistente-de-voz","jarvis_satellitepy"],words:["jarvis","orbe","voz","microfono","wake word","bridge","stt","tts"]},
+  hermes:{tags:["hermes","whatsapp","automatizacion","telegram","inbox"],words:["hermes","whatsapp","telegram","inbox","automatiz"]},
+  opencode:{tags:["opencode","mcp","agente","agentes","skill","herramientas"],words:["opencode","mcp","agente","skill"]},
+  mikareno:{tags:["mikareno","horario","calendario","examen","tareas","alamos"],words:["mikareno","horario","calendario","examen","tarea","alamos"]},
+  estudio:{tags:["estudio","alamos","examen","tareas","temarios","10mo","mun","diplomacia","apuntes","academico"],words:["estudio","examen","tarea","temario","mun","alamos","apunte","academic","position paper","delegad"]},
+  personal:{tags:["personal","celular","musica","juegos","documentos","respaldo","archivo","preferencias"],words:["personal","celular","musica","juego","documento","preferencia","familia","amigo"]},
+  proyectos:{tags:["proyectos","cyberhex","styp","codigo","desarrollo"],words:["proyecto","cyberhex","styp","codigo"]},
+  nova:{tags:["nova","ui","notas","styp","grafo","diseno"],words:["nova","styp","interfaz","grafo","dashboard"]}
+};
+const agent = AGENTS[(params.get("agente")||"").toLowerCase()] || null;
+const agentTags = agent ? new Set(agent.tags.map(fold)) : null;
+const agentWords = agent ? agent.words.map(fold) : [];
+function matchAgent(n){
+  if(!agent) return true;
+  const tags = n.tags||[];
+  for(let i=0;i<tags.length;i++) if(agentTags.has(fold(tags[i]))) return true;
+  const t = fold(n.title);
+  for(let j=0;j<agentWords.length;j++) if(t.indexOf(agentWords[j])>=0) return true;
+  return false;
+}
+const byId = {};
+const nodes = raw.nodes.filter(n=>n.type==="note" && matchAgent(n)).map(n=>{
+  const deg = n.degree||0;
+  const node = {id:n.id, label:n.title, type:"note", val:0.5+Math.sqrt(Math.min(deg,60))*0.28,
+    color: deg>25?"#f0abfc": deg>8?"#a78bfa":"#7c92c6"};
+  byId[n.id]=node; return node;
+});
+const ghosts = raw.nodes.filter(n=>n.type==="ghost").map(n=>{const node={id:n.id,label:n.title,type:"ghost",val:0.5,color:"#64719a"};byId[n.id]=node;return node;});
+const tagsM = {};
+raw.nodes.filter(n=>n.type==="tag").forEach(n=>{const node={id:n.id,label:(n.title||"").replace(/^#/,""),type:"tag",val:0.8+Math.sqrt(Math.min(n.degree||1,40))*0.25,color:"#2dd4bf"};byId[n.id]=node;tagsM[n.id]=node;});
+const links = raw.links.filter(l=>l.type!=="tag"||tagsM[l.s]&&tagsM[l.t]).map(l=>({source:byId[l.s]?l.s:null,target:byId[l.t]?l.t:null,type:l.type,w:l.w})).filter(l=>l.source&&l.target);
+const all = {nodes:nodes.concat(ghosts), links};
+const noteDeg = {};
+links.forEach(l=>{if(l.type==="note"){noteDeg[l.source]=(noteDeg[l.source]||0)+1;noteDeg[l.target]=(noteDeg[l.target]||0)+1;}});
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+let G=null, spin=true, angle=0, fitTimer=0;
+const el=document.getElementById("g");
+function start(){
+  if(typeof ForceGraph3D==="undefined"){setTimeout(start,200);return;}
+  G=ForceGraph3D()(el)
+    .width(el.clientWidth).height(el.clientHeight)
+    .graphData(all)
+    .backgroundColor("#070910")
+    .nodeColor(n=>n.color)
+    .nodeVal(n=>n.val)
+    .nodeRelSize(1.6)
+    .nodeOpacity(0.92)
+    .nodeLabel(n=>'<div style="font-family:Inter,sans-serif;font-size:11px;background:#0b0b0dd9;border:1px solid #ffffff22;border-radius:6px;padding:5px 9px;color:#e8ecf4">'+esc(n.label)+' <span style="color:#8a95ad">· '+n.type+'</span></div>')
+    .linkColor(()=>"rgba(150,170,255,0.09)")
+    .linkWidth(l=>Math.min(0.6,0.15+(l.w||1)*0.05))
+    .linkDirectionalParticles(0)
+    .onNodeClick(focusNode)
+    .warmupTicks(300).cooldownTicks(60);
+  try{
+    G.d3Force("charge").strength(-45).distanceMax(700);
+    const st=l=>{const s=(l.source&&l.source.id)||l.source,t=(l.target&&l.target.id)||l.target;const a=noteDeg[s]||1,b=noteDeg[t]||1;return 0.06+0.94/Math.min(a,b);};
+    G.d3Force("link").distance(28).strength(st);
+  }catch(e){}
+  const composer=G.postProcessingComposer();
+  if(composer&&composer.addPass&&window.UnrealBloomPass&&window.THREE){
+    try{composer.addPass(new window.UnrealBloomPass(new window.THREE.Vector2(innerWidth,innerHeight),0.35,0.4,0.45));}catch(e){}
+  }
+  G.cameraPosition({x:0,y:0,z:1100});
+  setTimeout(()=>{try{G.zoomToFit(900,40);}catch(e){}},1200);
+  orbit();
+  document.getElementById("reset").onclick=()=>{try{G.zoomToFit(900,40);}catch(e){}spin=true;btn("spin",true);};
+}
+function btn(id,on){const b=document.getElementById(id);b.classList.toggle("on",on);}
+document.getElementById("spin").onclick=()=>{spin=!spin;btn("spin",spin);};
+el.addEventListener("pointerdown",()=>{spin=false;btn("spin",false);});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)spin=false;});
+function orbit(){
+  const t=()=>{
+    if(spin&&G){
+      const cam=G.camera();
+      const p=cam.position;
+      const r=Math.hypot(p.x,p.z)||1100;
+      angle+=0.0012*Math.PI*2;
+      G.cameraPosition({x:r*Math.sin(angle),y:p.y,z:r*Math.cos(angle)});
+    }
+    requestAnimationFrame(t);
+  };
+  requestAnimationFrame(t);
+}
+function focusNode(node){
+  const d=110,r=Math.hypot(node.x||0,node.y||0,node.z||0)||1;
+  G.cameraPosition({x:(node.x||0)*(1+d/r),y:(node.y||0)*(1+d/r),z:(node.z||0)*(1+d/r)},node,900);
+  spin=false;btn("spin",false);
+  toast("→ "+node.label);
+}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1600);}
+document.getElementById("q").addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  const term=fold(e.target.value);if(!term)return;
+  const pool=all.nodes.filter(n=>fold(n.label).includes(term)).sort((a,b)=>(b.val||0)-(a.val||0));
+  const first=pool[0];if(first){focusNodeFrom(first);toast("→ "+first.label);}
+});
+function focusNodeFrom(node){
+  const hit=all.nodes.find(n=>n.id===node.id);
+  if(hit&&G){const d=110,r=Math.hypot(hit.x||0,hit.y||0,hit.z||0)||1;G.cameraPosition({x:(hit.x||0)*(1+d/r),y:(hit.y||0)*(1+d/r),z:(hit.z||0)*(1+d/r)},hit,900);spin=false;btn("spin",false);}
+}
+window.addEventListener("resize",()=>{G&&G.width(el.clientWidth).height(el.clientHeight);});
+window.addEventListener("message",e=>{
+  const m=e.data;
+  if(!m||m.type!=="nx-graph"||!G)return;
+  if(m.action==="fit"){try{G.zoomToFit(800,40);}catch(_){}}
+  if(m.action==="in"){G.cameraPosition({z:(G.camera().position.z||800)*0.8});}
+  if(m.action==="out"){G.cameraPosition({z:(G.camera().position.z||800)*1.25});}
+});
+function currentGraph(){
+  const showGhosts=document.getElementById("showGhosts").checked;
+  const showTags=document.getElementById("showTags").checked;
+  let ns=nodes.concat(showGhosts?ghosts:[]);
+  if(showTags) ns=ns.concat(Object.values(tagsM));
+  const ids=new Set(ns.map(n=>n.id));
+  let ls=links.filter(l=>ids.has(l.source)&&ids.has(l.target));
+  if(showTags) ls=ls.concat(raw.links.filter(l=>l.type==="tag"&&tagsM[l.s]&&tagsM[l.t]).map(l=>({source:l.s,target:l.t,type:"tag",w:l.w})));
+  return {nodes:ns,links:ls};
+}
+document.getElementById("showTags").addEventListener("change",()=>{if(G){G.graphData(currentGraph());try{G.zoomToFit(800,40);}catch(e){}}});
+document.getElementById("showGhosts").addEventListener("change",()=>{if(G){G.graphData(currentGraph());try{G.zoomToFit(800,40);}catch(e){}}});
+start();
+})();
+</script>
+</body>
+</html>

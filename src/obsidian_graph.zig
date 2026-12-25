@@ -13,6 +13,10 @@ const json = @import("jsonutil.zig");
 
 const template = @embedFile("../static/app/obsidian-graph.html");
 const marker = "/*__GRAPH_DATA__*/null";
+const brain_template = @embedFile("../static/app/second-brain.html");
+const brain_marker = "/*__GRAPH_DATA__*/null";
+const force_template = @embedFile("../static/app/force3d.html");
+const force_marker = "/*__GRAPH_DATA__*/null";
 
 const ghost_prefix = "ghost:";
 const tag_prefix = "tag:";
@@ -49,12 +53,26 @@ const Ctx = struct {
 
 /// Construye el HTML completo de la vista con los datos del vault embebidos.
 pub fn render(allocator: std.mem.Allocator, config: *const config_mod.Config) !http.Response {
+    return renderWith(allocator, config, template, marker);
+}
+
+/// Second Brain 3D (opción 1): misma inyección, plantilla distinta.
+pub fn renderBrain(allocator: std.mem.Allocator, config: *const config_mod.Config) !http.Response {
+    return renderWith(allocator, config, brain_template, brain_marker);
+}
+
+/// Constelación 3d-force-graph (opción 5).
+pub fn renderForce(allocator: std.mem.Allocator, config: *const config_mod.Config) !http.Response {
+    return renderWith(allocator, config, force_template, force_marker);
+}
+
+fn renderWith(allocator: std.mem.Allocator, config: *const config_mod.Config, tpl: []const u8, marker_str: []const u8) !http.Response {
     const payload = try buildPayload(allocator, config.vault_dir);
-    const idx = std.mem.indexOf(u8, template, marker) orelse
+    const idx = std.mem.indexOf(u8, tpl, marker_str) orelse
         return .{ .status = 500, .content_type = "text/plain; charset=utf-8", .body = "plantilla del grafo sin marcador" };
 
     var out = std.ArrayList(u8).init(allocator);
-    try out.appendSlice(template[0..idx]);
+    try out.appendSlice(tpl[0..idx]);
     // `</` se escapa como `<\/` para que ninguna nota pueda cerrar el <script>.
     var i: usize = 0;
     while (i < payload.len) {
@@ -66,7 +84,7 @@ pub fn render(allocator: std.mem.Allocator, config: *const config_mod.Config) !h
             i += 1;
         }
     }
-    try out.appendSlice(template[idx + marker.len ..]);
+    try out.appendSlice(tpl[idx + marker_str.len ..]);
 
     const headers = try allocator.alloc(http.Header, 1);
     headers[0] = .{ .name = "Cache-Control", .value = "no-store" };
